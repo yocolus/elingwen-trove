@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**Status:** working prototype — first sample sheets generated (Session 01, 2026-12-19)
+**Status:** v0.1.0 — first working release (2026-12-19)
 
 Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
 
@@ -15,14 +15,15 @@ python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 
   --place "上海 Shanghai" --theme print --out sky.svg
 ```
 
-Open `sky.svg` in a browser to inspect it, or print it to PDF at A4 size. Two themes: `dark` (screen / night) and `print` (light, ink-friendly). All options: `python starleaf.py --help`.
+Open `sky.svg` in a browser to inspect it, or print it to PDF at A4 size. Two themes: `dark` (screen / night) and `print` (light, ink-friendly). All options: `python starleaf.py --help`; version: `python starleaf.py --version`.
 
 First samples (Shanghai, 21:00 UTC+8):
 
 - Winter — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
 - Summer — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
+- Southern Hemisphere — Sydney, 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
 
-Labels use collision-aware placement with faint leader lines when a star sits in a crowded patch; all visible named stars brighter than magnitude 2.0 are labelled on both sample nights.
+Labels use collision-aware placement with faint leader lines when a star sits in a crowded patch; all visible named stars brighter than magnitude 2.0 are labelled on the two Shanghai sample nights (and brighter than 1.9 on the Sydney sample).
 
 ## The problem
 
@@ -86,8 +87,8 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 
 - **M1 — Research & brief (2026-12-19, done):** survey existing tools, define the niche and V1 boundary, scaffold the project folder.
 - **M2 — Core generator (2026-12-19, prototype done):** single-file `starleaf.py` (22 constellations, ~100 bright stars), A4 layout, dark/print themes, highlights panel, Moon phase, CLI, sample SVGs + PNG previews, 10 stdlib tests.
-- **M3 — Handout polish (in progress):** collision-aware labels with leader lines; winter + summer samples; label-placement tests.
-- **M4 — v0.1.0 release:** README usage, example sheets, GitHub release.
+- **M3 — Handout polish (2026-12-19, done):** collision-aware labels with leader lines; winter + summer + Southern Hemisphere samples; label-placement tests.
+- **M4 — v0.1.0 release (2026-12-19, done):** `--version`, MIT license, 13 stdlib tests, README usage and example sheets, GitHub tag.
 - **Later (not promised):** city presets, more constellations, southern-sky data, optional PNG export via system tools, printable double-sided A5 card.
 
 ## Research sources
@@ -99,3 +100,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - d3-celestial: <https://www.npmjs.com/package/d3-celestial>
 - Lawrence Hall of Science star wheels: <https://lawrencehallofscience.org/activities/star-wheels/>
 - Whiz.tools SVG constellation viewer: <https://whiz.tools/zh/specialty-tools/visible-constellation-predictor-svg-map>
+
+## License
+
+MIT — see [LICENSE](../../LICENSE).

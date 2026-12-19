@@ -22,6 +22,8 @@ import random
 from datetime import datetime, timedelta, timezone
 from xml.sax.saxutils import escape
 
+__version__ = "0.1.0"
+
 # ---------------------------------------------------------------------------
 # Star catalog
 # (key, 中文名, English name, RA hours, Dec deg, V magnitude, colour)
@@ -296,6 +298,14 @@ def direction_name(az: float):
     names_en = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
     idx = int(((az % 360.0) + 22.5) // 45) % 8
     return names_cn[idx], names_en[idx]
+
+
+def format_latitude(lat: float) -> str:
+    return f"{'北纬' if lat >= 0 else '南纬'} {abs(lat):.2f}°"
+
+
+def format_longitude(lon: float) -> str:
+    return f"{'东经' if lon >= 0 else '西经'} {abs(lon):.2f}°"
 
 
 # ---------------------------------------------------------------------------
@@ -693,7 +703,7 @@ def make_svg(args):
     # Footer
     add(f'<line x1="95" y1="1372" x2="{W-95}" y2="1372" stroke="{theme["accent"]}" stroke-opacity="0.28" stroke-width="1"/>')
     lst_text = f"{int(lst):02d}h {int((lst % 1) * 60):02d}m"
-    foot1 = f"北纬 {lat:.2f}°  ·  东经 {args.lon:.2f}°  ·  本地恒星时 LST {lst_text}  ·  星位为近似值"
+    foot1 = f"{format_latitude(lat)}  ·  {format_longitude(args.lon)}  ·  本地恒星时 LST {lst_text}  ·  星位为近似值"
     add(_text(cx, 1407, foot1, 15, theme["muted"], anchor="middle", spacing=1, opacity=0.9))
     add(_text(cx, 1438, "Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing & teaching — not for navigation",
               12, theme["muted"], anchor="middle", spacing=0.5, opacity=0.7))
@@ -705,6 +715,7 @@ def make_svg(args):
 def main():
     today = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
     p = argparse.ArgumentParser(description="Starleaf · 星笺 — 生成可打印的今晚星空单页（A4 SVG）")
+    p.add_argument("--version", action="version", version=f"Starleaf {__version__}")
     p.add_argument("--date", default=today, help="日期 YYYY-MM-DD（默认今天）")
     p.add_argument("--time", default="21:00", help="当地时间 HH:MM（默认 21:00）")
     p.add_argument("--lat", type=float, default=31.23, help="纬度（默认上海 31.23）")

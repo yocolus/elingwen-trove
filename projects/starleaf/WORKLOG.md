@@ -51,3 +51,30 @@
 
 - Try a southern-hemisphere or higher-latitude sample, check visibility adapts properly.
 - Add LICENSE + package metadata and tag `v0.1.0`.
+
+## Session 03 — 2026-12-19 (release wrap-up)
+
+**Goal:** close out `v0.1.0`: version flag, license, Southern Hemisphere sanity check.
+
+**Done**
+
+- Added `__version__ = "0.1.0"` and `--version`.
+- Fixed footer coordinates for the Southern/Western Hemispheres: `format_latitude` / `format_longitude` now print 南纬/北纬 and 东经/西经 instead of a misleading "北纬 -33.87°".
+- Generated a Sydney sample (`2026-12-19 21:00`, UTC+11, lat −33.87, lon 151.21), checked visually: Orion rises in the east, Fomalhaut near the zenith, footer reads 南纬 33.87° / 东经 151.21°.
+- Added MIT `LICENSE` at repository root and linked it from both project READMEs.
+- Added tests for hemisphere coordinate labels, version, and the Sydney sample → 13 stdlib tests total.
+- Updated bilingual READMEs with the Sydney sample, v0.1.0 status, and license link.
+
+**v0.1.0 checklist**
+
+- [x] Zero external dependencies, Python 3.10+.
+- [x] A4 SVG in well under 1 second.
+- [x] 22 constellations, ~100 bright stars, bilingual labels, dark/print themes.
+- [x] Sample sheets and usage notes in the repo.
+- [x] Known-value tests for JD, LST, alt/az, Moon phase.
+- [x] MIT license and `v0.1.0` tag.
+
+**Next sessions**
+
+- Maybe add a small `pyproject.toml` / `python -m` entry point if people want to install it as a command.
+- More locations and a proper constellation-data expansion for the southern sky (currently northern-biased).

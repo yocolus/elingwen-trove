@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**状态：** 已有可运行原型和首张样张（第 01 次工作，2026-12-19）
+**状态：** v0.1.0 — 首个可运行版本（2026-12-19）
 
 Starleaf 是一个**零依赖、离线运行的 Python 小工具**：输入任意日期、时间和地点，就生成一张**可打印的单页今晚星空笺**——圆形全天星图，加上一小栏“今晚看什么”，星名和星座名中英双语。
 
@@ -15,14 +15,15 @@ python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 
   --place "上海 Shanghai" --theme print --out sky.svg
 ```
 
-用浏览器打开 `sky.svg` 查看，或按 A4 打印成 PDF。两种主题：`dark`（屏幕/夜间）与 `print`（浅色省墨纸面）。全部参数见 `python starleaf.py --help`。
+用浏览器打开 `sky.svg` 查看，或按 A4 打印成 PDF。两种主题：`dark`（屏幕/夜间）与 `print`（浅色省墨纸面）。全部参数见 `python starleaf.py --help`；版本号见 `python starleaf.py --version`。
 
-首批样张（上海，21:00 UTC+8）：
+首批样张（21:00 当地时间）：
 
-- 冬季 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [浅色预览](examples/starleaf-2026-12-19-shanghai-print.png) · [浅色 SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
-- 夏季 — 2026-06-21：[深色预览](examples/starleaf-2026-06-21-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
+- 上海冬季 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [浅色预览](examples/starleaf-2026-12-19-shanghai-print.png) · [浅色 SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+- 上海夏季 — 2026-06-21：[深色预览](examples/starleaf-2026-06-21-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
+- 南半球悉尼 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-sydney-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
 
-标签会做碰撞避让，在拥挤天区用淡淡的引导线连回星点；两张样张中所有可见且亮于 2.0 等的有名字亮星都有标注。
+标签会做碰撞避让，在拥挤天区用淡淡的引导线连回星点；两张上海样张中所有可见且亮于 2.0 等的有名字亮星都有标注（悉尼样张为亮于 1.9 等）。
 
 ## 想解决什么问题
 
@@ -85,9 +86,9 @@ Starleaf 想做的是这个小小的缺口：**一条命令，一张纸，打印
 ## 路线
 
 - **M1 — 调研与立项（2026-12-19，已完成）：** 调研现有工具，定下细分定位与第一版边界，搭好项目目录。
-- **M2 — 核心生成器（2026-12-19，原型已完成）：** 单文件 `starleaf.py`（22 个星座、约 100 颗亮星）、A4 排版、深浅两套主题、“今晚看什么”栏、月相、命令行、SVG/PNG 样张、10 个标准库测试。
-- **M3 — 讲义打磨（进行中）：** 碰撞避让标签与引导线；冬季 + 夏季样张；亮星标注测试。
-- **M4 — v0.1.0 发布：** README 用法、示例星笺、GitHub Release。
+- **M2 — 核心生成器（2026-12-19，原型已完成）：** 单文件 `starleaf.py`（22 个星座、约 100 颗亮星）、A4 排版、深浅两套主题、“今晚看什么”栏、月相、命令行、SVG/PNG 样张。
+- **M3 — 讲义打磨（2026-12-19，已完成）：** 碰撞避让标签与引导线；冬季 + 夏季 + 南半球样张；亮星标注测试。
+- **M4 — v0.1.0 发布（2026-12-19，已完成）：** `--version`、MIT 许可证、13 个标准库测试、README 用法与示例星笺、GitHub 标签。
 - **以后（不承诺）：** 城市预设、更多星座、南天数据、调用系统工具导出 PNG、A5 双面卡片。
 
 ## 调研来源
@@ -99,3 +100,7 @@ Starleaf 想做的是这个小小的缺口：**一条命令，一张纸，打印
 - d3-celestial：<https://www.npmjs.com/package/d3-celestial>
 - Lawrence Hall of Science star wheels：<https://lawrencehallofscience.org/activities/star-wheels/>
 - Whiz.tools SVG 星座查看器：<https://whiz.tools/zh/specialty-tools/visible-constellation-predictor-svg-map>
+
+## 许可证
+
+MIT — 见 [LICENSE](../../LICENSE)。

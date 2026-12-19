@@ -40,6 +40,15 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.direction_name(135), ("东南", "SE"))
         self.assertEqual(starleaf.direction_name(270), ("西", "W"))
 
+    def test_hemisphere_coordinate_labels(self):
+        self.assertEqual(starleaf.format_latitude(31.23), "北纬 31.23°")
+        self.assertEqual(starleaf.format_latitude(-33.87), "南纬 33.87°")
+        self.assertEqual(starleaf.format_longitude(121.47), "东经 121.47°")
+        self.assertEqual(starleaf.format_longitude(-70.5), "西经 70.50°")
+
+    def test_version(self):
+        self.assertEqual(starleaf.__version__, "0.1.0")
+
 
 class SvgTests(unittest.TestCase):
     def _args(self, theme="dark"):
@@ -78,6 +87,24 @@ class SvgTests(unittest.TestCase):
                 and s[1] and s[5] <= 2.0 and s[1] not in svg
             ]
             self.assertEqual(missing, [], f"{date}: missing bright labels {missing}")
+
+    def test_southern_hemisphere_sample(self):
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=-33.87, lon=151.21, tz=11.0,
+            place="悉尼 Sydney", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, highlights, _ = starleaf.make_svg(args)
+        self.assertIn("南纬 33.87°", svg)
+        self.assertIn("东经 151.21°", svg)
+        self.assertGreaterEqual(len(highlights), 3)
+        dt = datetime.strptime("2026-12-19 21:00", "%Y-%m-%d %H:%M")
+        lst, _ = starleaf.lst_hours(dt, 151.21, 11.0)
+        missing = [
+            s[1] for s in starleaf.STARS
+            if starleaf.alt_az(s[3], s[4], -33.87, lst)[0] >= 1
+            and s[1] and s[5] <= 1.9 and s[1] not in svg
+        ]
+        self.assertEqual(missing, [], f"Sydney: missing bright labels {missing}")
 
     def test_segments_cross(self):
         self.assertTrue(starleaf._segments_cross((0, 0), (10, 10), (0, 10), (10, 0)))
