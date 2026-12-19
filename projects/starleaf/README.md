@@ -1,0 +1,99 @@
+# Starleaf · 星笺
+
+**Status:** working prototype — first sample sheets generated (Session 01, 2026-12-19)
+
+Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
+
+Worklog: [WORKLOG.md](WORKLOG.md)
+
+## Quick start
+
+Requires Python 3.10+ (standard library only).
+
+```bash
+python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 \
+  --place "上海 Shanghai" --theme print --out sky.svg
+```
+
+Open `sky.svg` in a browser to inspect it, or print it to PDF at A4 size. Two themes: `dark` (screen / night) and `print` (light, ink-friendly). All options: `python starleaf.py --help`.
+
+First samples (Shanghai, 2026-12-19 21:00, UTC+8):
+
+- [Dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg)
+- [Print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+
+## The problem
+
+If you are taking a family, a class, or a small group outside to look at the stars, the hardest question is rarely "what is a nebula?" — it is **"what can we actually see tonight, from here, and where do we look?"**
+
+Most existing star tools are wonderful, but they are built for a different job:
+
+- full planetarium apps are heavy and screen-bound — a phone screen also ruins dark-adapted eyes;
+- chart libraries are made for programmatic plotting, not for handing a ready A4 sheet to fifteen people;
+- static printable maps usually show the whole celestial sphere, not *this location at this hour*.
+
+Starleaf aims to fill that small gap: **one command, one sheet, ready to print or share**.
+
+## Who it is for
+
+- **Primary:** teachers, parents, and star-party volunteers who want a simple bilingual handout for a specific night and location.
+- **Secondary:** beginner stargazers who want an offline sheet that works without a battery; educators and developers who want a small SVG generator they can read, fork, and adapt.
+
+## V1 scope
+
+**In scope**
+
+- Pure Python 3 standard library — one script (or small package), no `pip install`, no network, no catalog downloads.
+- CLI: `python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 --place "上海 Shanghai" --title "今晚的星空" --theme print --out sky.svg`.
+- Output: A4 portrait SVG (210 × 297 mm ratio), two themes: `dark` (screen / night) and `print` (ink-friendly light paper).
+- A circular zenith chart with bright stars, major constellation lines, Chinese and English star/constellation names, horizon directions, and altitude rings.
+- A short "Tonight" panel generated from the chart: a few constellations above the horizon, grouped by compass direction.
+- Approximate Moon phase and the local date/time/location footer.
+- Honest disclaimer: bright-star positions are approximate (about 1° or better), intended for casual stargazing and teaching — not for navigation or precise ephemerides.
+
+**Out of scope for V1**
+
+- Planets, deep-sky objects, comets, satellites, eclipses, meteor-shower forecasting.
+- All 88 constellations or a full star catalog; V1 ships a curated bright-star set (northern sky focus).
+- Interactive GUI, website, mobile app, server, or installation wizard.
+- High-precision ephemerides or third-party astronomy dependencies.
+
+## How Starleaf is different
+
+| Tool | What it does well | What leaves room for Starleaf |
+|---|---|---|
+| **Starplot** (Python library) | Full-featured SVG/PNG star charts, zenith/horizon/optic plots, Chinese labels, label collision handling | A full Python library with a data stack (DuckDB + Ibis) and catalog/font setup; aimed at programmable charts, not a ready-to-print bilingual one-pager |
+| **Stellarium** (desktop app) | Realistic planetarium, huge catalogs, sky cultures | Heavy desktop app for interactive exploration; not a printable handout |
+| **StarCharter** (CLI, C) | Powerful vector charts (SVG/PDF/PNG), evolved star catalogs, used by In-The-Sky.org | Unix-like platforms, last public release 1.0 in 2019, configuration-heavy; not a drop-in zero-install handout tool for a teacher on Windows/macOS |
+| **Sky Tonight printable maps** | Free A4/A3 PDF/300 DPI PNG star maps | Static J2000 reference maps — no observing date/time or local horizon; English/Latin labels |
+| **d3-celestial / web generators** | Interactive browser sky maps; Chinese constellations supported | Needs a browser/network and interactive use; not an offline print-first one-page leaflet |
+| **Star wheels / planispheres** | Hands-on paper astronomy activity | Static latitude wheel; not generated for tonight's date, time, and location |
+
+**Starleaf's bet:** the smallest useful unit is not an interactive planetarium or a configurable scientific chart, but a **beautiful, correct-enough, bilingual A4 leaflet** generated in one command with zero installation friction.
+
+## V1 success criteria
+
+- Runs on a clean Python 3.10+ environment with zero third-party packages.
+- One command produces a readable A4 portrait SVG in under a second.
+- At least 12 constellations and the brightest ~50 stars, bilingual labels, readable in both dark and print themes.
+- Includes a sample output and a short usage section in the root README.
+- Basic tests check Julian date, local sidereal time, and altitude/azimuth against known reference values.
+- Tagged `v0.1.0` once the above holds.
+
+## Roadmap
+
+- **M1 — Research & brief (2026-12-19, done):** survey existing tools, define the niche and V1 boundary, scaffold the project folder.
+- **M2 — Core generator (2026-12-19, prototype done):** single-file `starleaf.py` (22 constellations, ~100 bright stars), A4 layout, dark/print themes, highlights panel, Moon phase, CLI, sample SVGs + PNG previews, 8 stdlib tests.
+- **M3 — Handout polish:** refine label placement on crowded nights, more sample dates/locations, tests, screenshots, docs.
+- **M4 — v0.1.0 release:** README usage, example sheets, GitHub release.
+- **Later (not promised):** city presets, more constellations, southern-sky data, optional PNG export via system tools, printable double-sided A5 card.
+
+## Research sources
+
+- Starplot: <https://starplot.dev/about/> · <https://starplot.dev/installation/> · <https://starplot.dev/changelog/>
+- Stellarium: <https://stellarium.org/zh_CN/>
+- StarCharter / In-The-Sky.org utilities: <https://in-the-sky.org/> · <https://dcford.org.uk/>
+- Sky Tonight printable maps: <https://sky-tonight.com/zh/printable-maps/stars>
+- d3-celestial: <https://www.npmjs.com/package/d3-celestial>
+- Lawrence Hall of Science star wheels: <https://lawrencehallofscience.org/activities/star-wheels/>
+- Whiz.tools SVG constellation viewer: <https://whiz.tools/zh/specialty-tools/visible-constellation-predictor-svg-map>

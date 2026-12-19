@@ -10,7 +10,9 @@ Elingwen 是一个受托尔金精灵语启发的自造名：昆雅语里，*elen
 
 ## 现在有什么
 
-还在攒第一个项目，目录会随作品长出来。
+- [`projects/starleaf/`](projects/starleaf/README.zh-CN.md) — **Starleaf · 星笺**（可运行原型）：零依赖、离线、可打印的单页中英双语今晚星空笺。[English](projects/starleaf/README.md) · [预览](projects/starleaf/examples/starleaf-2026-12-19-shanghai-dark.png)
+
+以后的作品会一点点长出来。
 
 ## 署名
 

@@ -1,0 +1,702 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Starleaf · 星笺 — a zero-dependency, printable one-page night-sky leaflet.
+
+Give it a date, a time, and a place; it writes an A4 SVG with a circular
+all-sky chart and a short "Tonight" guide.
+
+    python starleaf.py --date 2026-12-19 --time 21:00 --out starleaf.svg
+
+Pure Python 3 standard library. No network, no third-party packages.
+
+Star positions come from a curated set of bright stars with approximate
+J2000 coordinates (good to roughly 1°). This is a friendly guide for
+beginner stargazers and teaching — not a navigation or ephemeris tool.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import random
+from datetime import datetime, timedelta, timezone
+from xml.sax.saxutils import escape
+
+# ---------------------------------------------------------------------------
+# Star catalog
+# (key, 中文名, English name, RA hours, Dec deg, V magnitude, colour)
+# ---------------------------------------------------------------------------
+STARS = [
+    # Ursa Minor
+    ("Polaris", "勾陈一", "Polaris", 2.530, 89.264, 1.98, "#fff4dd"),
+    ("Kochab", "北极二", "Kochab", 14.845, 74.155, 2.08, "#ffd6a0"),
+    ("Pherkad", "北极一", "Pherkad", 15.345, 71.834, 3.00, "#e8f0ff"),
+    ("Yildun", "", "Yildun", 17.537, 86.586, 4.36, "#dfe8ff"),
+    ("EpsUMi", "", "ε UMi", 16.766, 82.037, 4.20, "#dfe8ff"),
+    ("ZetaUMi", "", "ζ UMi", 15.734, 77.794, 4.30, "#dfe8ff"),
+    ("EtaUMi", "", "η UMi", 16.291, 75.755, 4.95, "#dfe8ff"),
+    # Cassiopeia
+    ("Schedar", "王良四", "Schedar", 0.675, 56.537, 2.24, "#ffd7a8"),
+    ("Caph", "王良一", "Caph", 0.153, 59.150, 2.28, "#fff3dc"),
+    ("GammaCas", "策", "γ Cas", 0.945, 60.717, 2.15, "#cfe0ff"),
+    ("Ruchbah", "阁道三", "Ruchbah", 1.430, 60.235, 2.68, "#fff5e4"),
+    ("Segin", "阁道二", "Segin", 1.906, 63.670, 3.35, "#cfe0ff"),
+    # Andromeda / Pegasus
+    ("Mirach", "奎宿九", "Mirach", 1.162, 35.620, 2.05, "#ffd7b2"),
+    ("Almach", "天大将军一", "Almach", 2.065, 42.330, 2.10, "#ffdca8"),
+    ("Alpheratz", "壁宿二", "Alpheratz", 0.140, 29.090, 2.06, "#dfe8ff"),
+    ("Scheat", "室宿二", "Scheat", 23.063, 28.083, 2.44, "#ffb98c"),
+    ("Markab", "室宿一", "Markab", 23.079, 15.205, 2.49, "#e6efff"),
+    ("Algenib", "壁宿一", "Algenib", 0.221, 15.184, 2.83, "#e6efff"),
+    ("Enif", "危宿三", "Enif", 21.736, 9.875, 2.38, "#ffd2a0"),
+    # CETUS / PISCIS AUSTRINUS
+    ("Diphda", "土司空", "Diphda", 0.726, -17.987, 2.04, "#fff1ce"),
+    ("Fomalhaut", "北落师门", "Fomalhaut", 22.961, -29.622, 1.16, "#ffffff"),
+    ("Menkar", "天囷一", "Menkar", 3.038, 4.090, 2.54, "#ffcfa8"),
+    # ARIES / PERSEUS
+    ("Hamal", "娄宿三", "Hamal", 2.119, 23.462, 2.00, "#ffdca8"),
+    ("Mirfak", "天船三", "Mirfak", 3.405, 49.861, 1.79, "#fff3d6"),
+    ("Algol", "大陵五", "Algol", 3.136, 40.956, 2.12, "#cfdfff"),
+    # AURIGA / TAURUS / ORION
+    ("Capella", "五车二", "Capella", 5.278, 45.998, 0.08, "#fff0c2"),
+    ("Menkalinan", "五车三", "Menkalinan", 5.992, 44.947, 1.90, "#e8f0ff"),
+    ("Elnath", "五车五", "Elnath", 5.438, 28.606, 1.65, "#dbe7ff"),
+    ("Aldebaran", "毕宿五", "Aldebaran", 4.599, 16.509, 0.85, "#ffb680"),
+    ("ZetaTau", "", "ζ Tau", 5.627, 21.143, 3.00, "#dbe7ff"),
+    ("Rigel", "参宿七", "Rigel", 5.242, -8.202, 0.13, "#bcd2ff"),
+    ("Betelgeuse", "参宿四", "Betelgeuse", 5.919, 7.407, 0.42, "#ff9f6b"),
+    ("Bellatrix", "参宿五", "Bellatrix", 5.419, 6.350, 1.64, "#cfdcff"),
+    ("Alnitak", "参宿一", "Alnitak", 5.679, -1.943, 1.77, "#c7d8ff"),
+    ("Alnilam", "参宿二", "Alnilam", 5.603, -1.202, 1.69, "#c7d8ff"),
+    ("Mintaka", "参宿三", "Mintaka", 5.533, -0.299, 2.25, "#c7d8ff"),
+    ("Saiph", "参宿六", "Saiph", 5.796, -9.670, 2.07, "#c7d8ff"),
+    # CANIS MAJOR / MINOR
+    ("Sirius", "天狼星", "Sirius", 6.752, -16.716, -1.46, "#e3edff"),
+    ("Mirzam", "军市一", "Mirzam", 6.378, -17.956, 1.98, "#d0e0ff"),
+    ("Wezen", "弧矢一", "Wezen", 7.140, -26.393, 1.83, "#fff0cc"),
+    ("Adhara", "弧矢七", "Adhara", 6.977, -28.972, 1.50, "#c7d9ff"),
+    ("Aludra", "弧矢二", "Aludra", 7.402, -29.303, 2.45, "#c7d9ff"),
+    ("Procyon", "南河三", "Procyon", 7.655, 5.225, 0.34, "#fff3d9"),
+    ("Gomeisa", "", "Gomeisa", 7.452, 8.289, 3.00, "#e6eeff"),
+    # GEMINI
+    ("Pollux", "北河三", "Pollux", 7.755, 28.026, 1.14, "#ffd49a"),
+    ("Castor", "北河二", "Castor", 7.577, 31.888, 1.58, "#e3ecff"),
+    ("Alhena", "井宿三", "Alhena", 6.629, 16.399, 1.93, "#dfe9ff"),
+    # CYGNUS / LYRA / AQUILA
+    ("Deneb", "天津四", "Deneb", 20.690, 45.280, 1.25, "#e9f2ff"),
+    ("Sadr", "天津一", "Sadr", 20.370, 40.257, 2.23, "#fff5dd"),
+    ("Gienah", "天津九", "Gienah", 20.770, 33.970, 2.46, "#ffd9a8"),
+    ("DeltaCyg", "", "δ Cyg", 19.750, 45.130, 2.87, "#e6eeff"),
+    ("Albireo", "", "Albireo", 19.512, 27.960, 3.05, "#ffd9a8"),
+    ("Rasalhague", "候", "Rasalhague", 17.582, 12.560, 2.08, "#e8f0ff"),
+    ("Vega", "织女一", "Vega", 18.616, 38.784, 0.03, "#e6efff"),
+    ("Sheliak", "渐台二", "Sheliak", 18.834, 33.363, 3.52, "#e8f0ff"),
+    ("Sulafat", "渐台三", "Sulafat", 18.982, 32.689, 3.25, "#fff3dc"),
+    ("Altair", "河鼓二", "Altair", 19.846, 8.868, 0.77, "#eef4ff"),
+    ("Tarazed", "河鼓三", "Tarazed", 19.771, 10.613, 2.72, "#ffd6a0"),
+    ("Alshain", "河鼓一", "Alshain", 19.922, 6.407, 3.71, "#ffd9a8"),
+    # URSA MAJOR
+    ("Dubhe", "天枢", "Dubhe", 11.062, 61.751, 1.79, "#fff3dc"),
+    ("Merak", "天璇", "Merak", 11.031, 56.382, 2.37, "#dfe8ff"),
+    ("Phecda", "天玑", "Phecda", 11.897, 53.695, 2.44, "#e6efff"),
+    ("Megrez", "天权", "Megrez", 12.257, 57.033, 3.31, "#e8f0ff"),
+    ("Alioth", "玉衡", "Alioth", 12.900, 55.960, 1.77, "#eef4ff"),
+    ("Mizar", "开阳", "Mizar", 13.399, 54.925, 2.23, "#e8f0ff"),
+    ("Alkaid", "摇光", "Alkaid", 13.792, 49.313, 1.86, "#cfe0ff"),
+    # LEO
+    ("Regulus", "轩辕十四", "Regulus", 10.139, 11.967, 1.35, "#cfe0ff"),
+    ("Denebola", "五帝座一", "Denebola", 11.818, 14.572, 2.14, "#e6efff"),
+    ("Algieba", "轩辕十二", "Algieba", 10.333, 19.841, 2.08, "#ffd9a8"),
+    ("Zosma", "西上相", "Zosma", 11.235, 20.524, 2.56, "#e8f0ff"),
+    ("Chertan", "西次相", "Chertan", 11.237, 15.430, 3.33, "#dfe9ff"),
+    ("Adhafera", "轩辕十一", "Adhafera", 10.278, 23.417, 3.44, "#fff3dc"),
+    ("RasElased", "轩辕九", "ε Leo", 9.764, 23.774, 2.98, "#ffd6a0"),
+    # BOOTES / VIRGO
+    ("Arcturus", "大角", "Arcturus", 14.261, 19.182, -0.05, "#ffd2a0"),
+    ("Muphrid", "右摄提一", "Muphrid", 13.912, 18.398, 2.68, "#fff0cc"),
+    ("Izar", "梗河一", "Izar", 14.750, 27.074, 2.37, "#ffd7a8"),
+    ("Seginus", "招摇", "Seginus", 14.535, 38.308, 3.03, "#e8f0ff"),
+    ("Nekkar", "七公七", "Nekkar", 15.032, 40.390, 3.49, "#ffd9a8"),
+    ("Spica", "角宿一", "Spica", 13.420, -11.161, 0.98, "#cfe0ff"),
+    ("Porrima", "东上相", "Porrima", 12.694, -1.449, 2.74, "#e8f0ff"),
+    ("Vindemiatrix", "东次将", "Vindemiatrix", 13.036, 10.959, 2.83, "#ffd9a8"),
+    ("Heze", "角宿二", "Heze", 13.578, -0.596, 3.38, "#e6efff"),
+    # SCORPIUS / SAGITTARIUS
+    ("Antares", "心宿二", "Antares", 16.490, -26.432, 1.06, "#ff9f6b"),
+    ("Shaula", "尾宿八", "Shaula", 17.560, -37.104, 1.63, "#cfe0ff"),
+    ("Sargas", "尾宿五", "Sargas", 17.622, -42.997, 1.86, "#e8f0ff"),
+    ("Dschubba", "房宿三", "Dschubba", 16.005, -22.622, 2.32, "#dfe9ff"),
+    ("Acrab", "房宿四", "Acrab", 16.090, -19.805, 2.62, "#dfe9ff"),
+    ("PiSco", "房宿一", "π Sco", 15.998, -26.114, 2.89, "#e8f0ff"),
+    ("EpsSco", "尾宿二", "ε Sco", 16.836, -34.293, 2.29, "#ffd6a0"),
+    ("KausAustralis", "箕宿三", "Kaus Australis", 18.403, -34.385, 1.79, "#e8f0ff"),
+    ("Nunki", "斗宿四", "Nunki", 18.921, -26.297, 2.05, "#dfe9ff"),
+    ("Ascella", "斗宿六", "Ascella", 19.044, -29.880, 2.60, "#fff0cc"),
+    ("KausMedia", "箕宿二", "Kaus Media", 18.350, -29.828, 2.72, "#ffd9a8"),
+    ("KausBorealis", "箕宿一", "Kaus Borealis", 18.466, -25.421, 2.82, "#ffd6a0"),
+    # HERCULES
+    ("Kornephoros", "河中", "Kornephoros", 16.504, 21.490, 2.78, "#fff0cc"),
+    ("ZetaHer", "天纪二", "ζ Her", 16.688, 31.603, 2.81, "#e8f0ff"),
+    ("PiHer", "天纪四", "π Her", 17.251, 36.809, 3.16, "#e6efff"),
+    ("EtaHer", "天纪三", "η Her", 16.715, 38.922, 3.48, "#fff3dc"),
+    # CEPHEUS / DRACO
+    ("Alderamin", "天钩五", "Alderamin", 21.310, 62.586, 2.45, "#eef4ff"),
+    ("Alfirk", "天钩七", "Alfirk", 21.477, 70.561, 3.23, "#e6efff"),
+    ("Errai", "少卫增八", "Errai", 23.656, 77.632, 3.21, "#ffd9a8"),
+    ("ZetaCep", "天钩九", "ζ Cep", 22.181, 58.201, 3.35, "#e8f0ff"),
+    ("Eltanin", "天棓四", "Eltanin", 17.943, 51.489, 2.23, "#ffd6a0"),
+    ("Rastaban", "天棓三", "Rastaban", 17.507, 52.301, 2.79, "#ffd9a8"),
+    ("Aldhibah", "天棓二", "Aldhibah", 17.146, 65.714, 3.17, "#e6efff"),
+    ("Thuban", "右枢", "Thuban", 14.073, 64.376, 3.65, "#e8f0ff"),
+    ("Edasich", "左枢", "Edasich", 15.415, 58.966, 3.29, "#ffd9a8"),
+]
+
+STAR_BY_KEY = {s[0]: s for s in STARS}
+
+# Constellations: (中文名, English name, [chain, chain, ...])
+CONSTELLATIONS = [
+    ("猎户座", "Orion", [["Betelgeuse", "Bellatrix", "Mintaka", "Alnilam", "Alnitak", "Saiph", "Rigel", "Mintaka", "Betelgeuse"]]),
+    ("大犬座", "Canis Major", [["Mirzam", "Sirius", "Wezen", "Adhara", "Aludra"]]),
+    ("小犬座", "Canis Minor", [["Procyon", "Gomeisa"]]),
+    ("金牛座", "Taurus", [["Elnath", "Aldebaran", "ZetaTau"]]),
+    ("御夫座", "Auriga", [["Capella", "Menkalinan", "Elnath"]]),
+    ("双子座", "Gemini", [["Castor", "Pollux", "Alhena"]]),
+    ("仙女座", "Andromeda", [["Alpheratz", "Mirach", "Almach"]]),
+    ("飞马座", "Pegasus", [["Alpheratz", "Scheat", "Markab", "Algenib", "Alpheratz"]]),
+    ("仙后座", "Cassiopeia", [["Caph", "Schedar", "GammaCas", "Ruchbah", "Segin"]]),
+    ("小熊座", "Ursa Minor", [["Polaris", "Yildun", "EpsUMi", "ZetaUMi", "Kochab", "Pherkad", "EtaUMi", "ZetaUMi"]]),
+    ("天鹅座", "Cygnus", [["Deneb", "Sadr", "Albireo"], ["DeltaCyg", "Sadr", "Gienah"]]),
+    ("大熊座", "Ursa Major", [["Alkaid", "Mizar", "Alioth", "Megrez", "Phecda", "Merak", "Dubhe", "Megrez"]]),
+    ("狮子座", "Leo", [["Regulus", "Algieba", "Zosma", "Denebola"], ["Algieba", "Adhafera", "RasElased"], ["Denebola", "Chertan", "Regulus"]]),
+    ("牧夫座", "Boötes", [["Muphrid", "Arcturus", "Izar", "Seginus", "Nekkar"]]),
+    ("室女座", "Virgo", [["Porrima", "Spica"], ["Porrima", "Vindemiatrix"], ["Porrima", "Heze"]]),
+    ("天蝎座", "Scorpius", [["Acrab", "Dschubba", "PiSco", "Antares", "EpsSco", "Shaula", "Sargas"]]),
+    ("人马座", "Sagittarius", [["KausBorealis", "KausMedia", "KausAustralis", "Ascella", "Nunki", "KausBorealis"], ["KausMedia", "Ascella"]]),
+    ("天琴座", "Lyra", [["Vega", "Sheliak", "Sulafat", "Vega"]]),
+    ("天鹰座", "Aquila", [["Tarazed", "Altair", "Alshain"]]),
+    ("武仙座", "Hercules", [["ZetaHer", "PiHer", "EtaHer"], ["ZetaHer", "Kornephoros"]]),
+    ("仙王座", "Cepheus", [["Alderamin", "Alfirk", "Errai"], ["Alderamin", "ZetaCep"]]),
+    ("天龙座", "Draco", [["Thuban", "Edasich", "Aldhibah", "Rastaban", "Eltanin"]]),
+]
+
+THEMES = {
+    "dark": {
+        "bg_top": "#050817", "bg_mid": "#0b1230", "bg_bottom": "#17224a",
+        "sky_center": "#182452", "sky_mid": "#101a3e", "sky_edge": "#1d2c5c",
+        "text": "#f7ecd2", "muted": "#aebbe6", "accent": "#c8a96b",
+        "line": "#e8c98a", "grid": "#7f95d6", "constellation": "#9db4f2",
+        "label": "#f6ebd1", "constellation_label": "#d8c394",
+        "card": "#101a3e", "card_stroke": "#c8a96b", "star_print": None,
+        "glow": True,
+    },
+    "print": {
+        "bg_top": "#fbf7ee", "bg_mid": "#fbf7ee", "bg_bottom": "#f7f0e2",
+        "sky_center": "#f2f6fd", "sky_mid": "#e7eefb", "sky_edge": "#dce6f7",
+        "text": "#1f2a44", "muted": "#5a6785", "accent": "#8a5a2b",
+        "line": "#263855", "grid": "#95a7ca", "constellation": "#6f86b3",
+        "label": "#17223c", "constellation_label": "#6b5b3e",
+        "card": "#ffffff", "card_stroke": "#d8c7a8", "star_print": "#1e2b4a",
+        "glow": False,
+    },
+}
+
+SYNODIC_MONTH = 29.530588853
+NEW_MOON_EPOCH = datetime(2000, 1, 6, 18, 14)
+
+
+# ---------------------------------------------------------------------------
+# Astronomy helpers
+# ---------------------------------------------------------------------------
+def julian_day_utc(dt_utc: datetime) -> float:
+    y, m = dt_utc.year, dt_utc.month
+    d = (dt_utc.day + dt_utc.hour / 24 + dt_utc.minute / 1440
+         + dt_utc.second / 86400)
+    if m <= 2:
+        y -= 1
+        m += 12
+    a = y // 100
+    b = 2 - a + a // 4
+    return int(365.25 * (y + 4716)) + int(30.6001 * (m + 1)) + d + b - 1524.5
+
+
+def lst_hours(dt_local: datetime, lon_deg: float, tz_hours: float):
+    utc = dt_local - timedelta(hours=tz_hours)
+    jd = julian_day_utc(utc)
+    t = (jd - 2451545.0) / 36525.0
+    gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)
+            + 0.000387933 * t * t - t ** 3 / 38710000.0)
+    lst = (gmst + lon_deg) % 360.0
+    return lst / 15.0, utc
+
+
+def alt_az(ra_h: float, dec_deg: float, lat_deg: float, lst_h: float):
+    """Altitude and azimuth in degrees; azimuth is measured from North, eastward."""
+    ha = math.radians((lst_h - ra_h) * 15.0)
+    dec = math.radians(dec_deg)
+    lat = math.radians(lat_deg)
+    sin_alt = (math.sin(dec) * math.sin(lat)
+               + math.cos(dec) * math.cos(lat) * math.cos(ha))
+    alt = math.asin(max(-1.0, min(1.0, sin_alt)))
+    y = math.sin(ha)
+    x = math.cos(ha) * math.sin(lat) - math.tan(dec) * math.cos(lat)
+    az = (math.atan2(y, x) + math.pi) % (2 * math.pi)
+    return math.degrees(alt), math.degrees(az)
+
+
+def project(alt: float, az: float, cx: float, cy: float, r: float):
+    rr = r * (90.0 - alt) / 90.0
+    a = math.radians(az)
+    return cx - rr * math.sin(a), cy - rr * math.cos(a)
+
+
+def galactic_to_radec(l_deg: float, b_deg: float):
+    l, b = math.radians(l_deg), math.radians(b_deg)
+    ra_n, dec_n = math.radians(192.85948), math.radians(27.12825)
+    ra_g, dec_g = math.radians(266.40510), math.radians(-28.936175)
+    n = (math.cos(dec_n) * math.cos(ra_n), math.cos(dec_n) * math.sin(ra_n), math.sin(dec_n))
+    g = (math.cos(dec_g) * math.cos(ra_g), math.cos(dec_g) * math.sin(ra_g), math.sin(dec_g))
+    l90 = (n[1] * g[2] - n[2] * g[1],
+           n[2] * g[0] - n[0] * g[2],
+           n[0] * g[1] - n[1] * g[0])
+    x = math.cos(b) * math.cos(l) * g[0] + math.cos(b) * math.sin(l) * l90[0] + math.sin(b) * n[0]
+    y = math.cos(b) * math.cos(l) * g[1] + math.cos(b) * math.sin(l) * l90[1] + math.sin(b) * n[1]
+    z = math.cos(b) * math.cos(l) * g[2] + math.cos(b) * math.sin(l) * l90[2] + math.sin(b) * n[2]
+    ra = math.degrees(math.atan2(y, x)) % 360.0 / 15.0
+    dec = math.degrees(math.asin(z))
+    return ra, dec
+
+
+def moon_phase(dt_local: datetime, tz_hours: float):
+    """Return (cycle fraction 0..1, illumination 0..1, 中文名, English name)."""
+    utc = dt_local - timedelta(hours=tz_hours)
+    days = (utc - NEW_MOON_EPOCH).total_seconds() / 86400.0
+    frac = (days % SYNODIC_MONTH) / SYNODIC_MONTH
+    illum = (1.0 - math.cos(2 * math.pi * frac)) / 2.0
+    if frac < 0.03 or frac >= 0.97:
+        cn, en = "新月", "New Moon"
+    elif frac < 0.22:
+        cn, en = "蛾眉月", "Waxing Crescent"
+    elif frac < 0.28:
+        cn, en = "上弦月", "First Quarter"
+    elif frac < 0.47:
+        cn, en = "盈凸月", "Waxing Gibbous"
+    elif frac < 0.53:
+        cn, en = "满月", "Full Moon"
+    elif frac < 0.72:
+        cn, en = "亏凸月", "Waning Gibbous"
+    elif frac < 0.78:
+        cn, en = "下弦月", "Last Quarter"
+    else:
+        cn, en = "残月", "Waning Crescent"
+    return frac, illum, cn, en
+
+
+def direction_name(az: float):
+    names_cn = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
+    names_en = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    idx = int(((az % 360.0) + 22.5) // 45) % 8
+    return names_cn[idx], names_en[idx]
+
+
+# ---------------------------------------------------------------------------
+# Label collision helper
+# ---------------------------------------------------------------------------
+class LabelPlacer:
+    def __init__(self):
+        self.boxes = []
+
+    @staticmethod
+    def _overlap(a, b, pad=5.0):
+        return not (a[2] + pad < b[0] or b[2] + pad < a[0]
+                    or a[3] + pad < b[1] or b[3] + pad < a[1])
+
+    def place(self, box):
+        for other in self.boxes:
+            if self._overlap(box, other):
+                return False
+        self.boxes.append(box)
+        return True
+
+
+# ---------------------------------------------------------------------------
+# SVG piece builders
+# ---------------------------------------------------------------------------
+def _text(x, y, s, size, fill, family="sans", weight="400", anchor="middle",
+          spacing=None, opacity=None, extra=""):
+    fam = ("'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif"
+           if family == "serif"
+           else "'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif")
+    attrs = [f'x="{x:.1f}"', f'y="{y:.1f}"', f'text-anchor="{anchor}"',
+             f'font-family="{fam}"', f'font-size="{size}"', f'fill="{fill}"',
+             f'font-weight="{weight}"']
+    if spacing is not None:
+        attrs.append(f'letter-spacing="{spacing}"')
+    if opacity is not None:
+        attrs.append(f'fill-opacity="{opacity}"')
+    if extra:
+        attrs.append(extra)
+    return f'<text {" ".join(attrs)}>{escape(s)}</text>'
+
+
+def make_svg(args):
+    theme = THEMES[args.theme]
+    dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
+    lst, utc = lst_hours(dt, args.lon, args.tz)
+    lat = args.lat
+
+    W, H = 1050, 1485  # A4 at 5 px/mm, viewBox units only
+    cx, cy, R = 525, 665, 375
+
+    def alt_az_star(star):
+        return alt_az(star[3], star[4], lat, lst)
+
+    def pos_of(key, weights=None):
+        s = STAR_BY_KEY[key]
+        alt, az = alt_az_star(s)
+        x, y = project(alt, az, cx, cy, R)
+        return alt, az, x, y
+
+    out = []
+    add = out.append
+
+    add(f'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 {W} {H}">')
+    add(f'''<defs>
+  <linearGradient id="pageBg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{theme['bg_top']}"/>
+    <stop offset="0.55" stop-color="{theme['bg_mid']}"/>
+    <stop offset="1" stop-color="{theme['bg_bottom']}"/>
+  </linearGradient>
+  <radialGradient id="skyFill" cx="50%" cy="46%" r="58%">
+    <stop offset="0" stop-color="{theme['sky_center']}" stop-opacity="{0.98 if args.theme == 'dark' else 1}"/>
+    <stop offset="0.62" stop-color="{theme['sky_mid']}" stop-opacity="{0.96 if args.theme == 'dark' else 1}"/>
+    <stop offset="1" stop-color="{theme['sky_edge']}" stop-opacity="{0.98 if args.theme == 'dark' else 1}"/>
+  </radialGradient>
+  <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">
+    <feGaussianBlur stdDeviation="3.2" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="skyClip"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath>
+</defs>''')
+    add(f'<rect width="{W}" height="{H}" fill="url(#pageBg)"/>')
+
+    # Header
+    add(_text(cx, 62, "STARLEAF · ELINGWEN'S TROVE", 15, theme["accent"], anchor="middle", spacing=4, opacity=0.9))
+    add(_text(cx, 126, args.title, 56, theme["text"], family="serif", weight="600", spacing=8))
+    add(_text(cx, 168, "TONIGHT'S SKY", 21, theme["muted"], anchor="middle", spacing=7, opacity=0.85))
+    tz_label = f"UTC{args.tz:+g}"
+    meta = f"{args.place}  ·  {dt.year} 年 {dt.month} 月 {dt.day} 日  ·  {args.time}  ·  {tz_label}"
+    add(_text(cx, 210, meta, 21, theme["muted"], anchor="middle", spacing=1, opacity=0.95))
+    add(f'<line x1="{cx-160}" y1="232" x2="{cx+160}" y2="232" stroke="{theme["accent"]}" stroke-opacity="0.55" stroke-width="1.3"/>')
+
+    # Sky disc
+    add(f'<circle cx="{cx}" cy="{cy}" r="{R+15}" fill="{theme["bg_top"] if args.theme == "dark" else "#ffffff"}" stroke="{theme["accent"]}" stroke-opacity="0.35" stroke-width="1.2"/>')
+    add(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#skyFill)" stroke="{theme["line"]}" stroke-width="2.2"/>')
+    add('<g clip-path="url(#skyClip)">')
+
+    # Milky Way (subtle points transformed from galactic coordinates)
+    rng = random.Random(1219)
+    add(f'<g fill="{"#b9c9ff" if args.theme == "dark" else "#8ea6d8"}">')
+    for _ in range(520):
+        l = rng.uniform(0, 360)
+        b = rng.gauss(0, 5.5)
+        ra, dec = galactic_to_radec(l, b)
+        alt_g, az_g = alt_az(ra, dec, lat, lst)
+        if alt_g < 3:
+            continue
+        x, y = project(alt_g, az_g, cx, cy, R)
+        rr = rng.uniform(0.7, 2.0)
+        op = rng.uniform(0.05, 0.19) * (0.55 + 0.45 * (90 - alt_g) / 90)
+        if args.theme == "print":
+            op *= 0.65
+        add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rr:.2f}" fill-opacity="{op:.3f}"/>')
+    add('</g>')
+
+    # faint background stars
+    add(f'<g fill="{"#e8eeff" if args.theme == "dark" else "#6d80a8"}">')
+    for _ in range(430):
+        ang = rng.uniform(0, 2 * math.pi)
+        rad = R * math.sqrt(rng.uniform(0, 1))
+        x = cx + rad * math.cos(ang)
+        y = cy + rad * math.sin(ang)
+        rr = rng.uniform(0.45, 1.25)
+        op = rng.uniform(0.18, 0.58) * (1.0 if args.theme == "dark" else 0.55)
+        add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rr:.2f}" fill-opacity="{op:.2f}"/>')
+    add('</g>')
+
+    # Altitude rings and spokes
+    for alt_ring in (30, 60):
+        rr = R * (90 - alt_ring) / 90
+        add(f'<circle cx="{cx}" cy="{cy}" r="{rr:.1f}" fill="none" stroke="{theme["grid"]}" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 7"/>')
+    for az in range(0, 360, 30):
+        a = math.radians(az)
+        x1, y1 = cx - R * math.sin(a), cy - R * math.cos(a)
+        add(f'<line x1="{cx}" y1="{cy}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{theme["grid"]}" stroke-opacity="0.12" stroke-width="1"/>')
+
+    # Horizon rim and ticks
+    add(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{theme["line"]}" stroke-opacity="0.9" stroke-width="2"/>')
+    for az in range(0, 360, 10):
+        a = math.radians(az)
+        r1 = R - (12 if az % 30 == 0 else 6)
+        x1, y1 = cx - r1 * math.sin(a), cy - r1 * math.cos(a)
+        x2, y2 = cx - R * math.sin(a), cy - R * math.cos(a)
+        add(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{theme["line"]}" stroke-opacity="0.5" stroke-width="1.2"/>')
+
+    # Zenith marker
+    add(f'<circle cx="{cx}" cy="{cy}" r="2.5" fill="{theme["accent"]}" fill-opacity="0.8"/>')
+    add(_text(cx + 9, cy - 8, "天顶 Zenith", 14, theme["muted"], anchor="start", opacity=0.75))
+
+    # Constellation lines
+    for _, _, chains in CONSTELLATIONS:
+        for chain in chains:
+            pts = [pos_of(k) for k in chain]
+            seg = []
+            for alt, az, x, y in pts:
+                if alt >= 1.0:
+                    seg.append((x, y))
+                else:
+                    if len(seg) >= 2:
+                        add('<polyline points="' + ' '.join(f'{px:.1f},{py:.1f}' for px, py in seg) +
+                            f'" fill="none" stroke="{theme["constellation"]}" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>')
+                    seg = []
+            if len(seg) >= 2:
+                add('<polyline points="' + ' '.join(f'{px:.1f},{py:.1f}' for px, py in seg) +
+                    f'" fill="none" stroke="{theme["constellation"]}" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    # Visible stars: compute, draw dots first, then labels (brightest first)
+    visible = []  # (star tuple, alt, az, x, y)
+    for s in STARS:
+        alt, az = alt_az_star(s)
+        if alt >= 1.0:
+            x, y = project(alt, az, cx, cy, R)
+            visible.append((s, alt, az, x, y))
+
+    for s, alt, az, x, y in visible:
+        key, cn, en, ra, dec, mag, color = s
+        rad = max(2.2, 3.2 + (2.6 - mag) * 2.6)
+        fill = color if theme["star_print"] is None else theme["star_print"]
+        if theme["glow"] and mag <= 1.1:
+            add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad*3.4:.1f}" fill="url(#halo)" opacity="0.85"/>')
+            add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}" fill="{fill}" filter="url(#glow)"/>')
+        elif theme["glow"]:
+            add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad*2.0:.1f}" fill="{fill}" opacity="0.13"/>')
+            add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}" fill="{fill}" opacity="{0.95 if mag < 2.4 else 0.85}"/>')
+        else:
+            add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}" fill="{fill}"/>')
+
+    # Label placement order: constellation names first (they sit inside the pattern),
+    # then bright-star labels, then fainter stars.
+    placer = LabelPlacer()
+    zenith_box = (cx + 5, cy - 24, cx + 92, cy + 4)
+    placer.place(zenith_box)
+    dot_boxes = []
+    for s, alt, az, x, y in visible:
+        rad = max(2.2, 3.2 + (2.6 - s[5]) * 2.6)
+        dot_boxes.append((x - rad, y - rad, x + rad, y + rad))
+
+    def hits_dot(box, pad=1.0):
+        return any(LabelPlacer._overlap(box, d, pad) for d in dot_boxes)
+
+    const_placer = LabelPlacer()
+    const_placer.boxes.append(zenith_box)
+    for cn, en, chains in CONSTELLATIONS:
+        keys = []
+        for chain in chains:
+            for k in chain:
+                if k not in keys:
+                    keys.append(k)
+        pts = []
+        for k in keys:
+            alt, az, x, y = pos_of(k)
+            if alt >= 10:
+                pts.append((x, y))
+        if len(pts) < 2:
+            continue
+        mx = sum(p[0] for p in pts) / len(pts)
+        my = sum(p[1] for p in pts) / len(pts)
+        fs_cn, fs_en = 17, 10
+        tw = max(len(cn) * fs_cn, len(en) * fs_en * 0.62) + 8
+        th = 36
+        offsets = [(0, 0), (0, -28), (0, 28), (-32, 0), (32, 0),
+                   (-32, -24), (32, 24), (-34, 24), (34, -24),
+                   (0, -46), (0, 46), (-55, 0), (55, 0),
+                   (-55, -30), (55, 30), (-55, 30), (55, -30)]
+        for avoid_dots in (True, False):
+            placed_const = False
+            for ox, oy in offsets:
+                tx, ty = mx + ox, my + oy
+                if math.hypot(tx - cx, ty - cy) > R - 36:
+                    continue
+                box = (tx - tw / 2, ty - th / 2, tx + tw / 2, ty + th / 2)
+                if avoid_dots and hits_dot(box, 0.0):
+                    continue
+                if const_placer.place(box):
+                    placer.boxes.append(box)
+                    add(_text(tx, ty - 1, cn, fs_cn, theme["constellation_label"],
+                              family="serif", anchor="middle", spacing=1, opacity=0.95))
+                    add(_text(tx, ty + 15, en, fs_en, theme["constellation_label"],
+                              anchor="middle", spacing=0.5, opacity=0.72))
+                    placed_const = True
+                    break
+            if placed_const:
+                break
+
+    def draw_star_label(item):
+        s, alt, az, x, y = item
+        key, cn, en, ra, dec, mag, color = s
+        if not cn or mag > 2.7:
+            return None
+        rad = max(2.2, 3.2 + (2.6 - mag) * 2.6)
+        fs = 22 if mag < 1.2 else (19 if mag < 1.9 else 16)
+        show_en = bool(en) and mag <= 1.75
+        fs_en = 11
+        w = max(len(cn) * fs, (len(en) * fs_en * 0.62 if show_en else 0)) + 8
+        h = fs + (fs_en + 5 if show_en else 0) + 4
+        dx = w / 2 + rad + 5
+        dy = h / 2 + rad + 5
+        candidates = [(dx, 0), (-dx, 0), (0, -dy), (0, dy),
+                      (dx * 0.82, -dy * 0.82), (-dx * 0.82, -dy * 0.82),
+                      (dx * 0.82, dy * 0.82), (-dx * 0.82, dy * 0.82),
+                      (0, -dy * 1.55), (0, dy * 1.55), (dx * 1.5, 0), (-dx * 1.5, 0),
+                      (dx * 0.7, -dy * 1.5), (-dx * 0.7, -dy * 1.5),
+                      (dx * 0.7, dy * 1.5), (-dx * 0.7, dy * 1.5)]
+        for avoid_dots in (True, False):
+            for ox, oy in candidates:
+                tx, ty = x + ox, y + oy
+                if math.hypot(tx - cx, ty - cy) > R - 30:
+                    continue
+                box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                if avoid_dots and hits_dot(box, 1.0):
+                    continue
+                if placer.place(box):
+                    add(_text(tx, ty + fs * 0.35, cn, fs, theme["label"],
+                              family="serif", anchor="middle", spacing=1, opacity=0.95))
+                    if show_en:
+                        add(_text(tx, ty + fs * 0.35 + fs_en + 3, en, fs_en, theme["muted"], anchor="middle"))
+                    return box
+        return None
+
+    sorted_visible = sorted(visible, key=lambda item: item[0][5])
+    for item in sorted_visible:
+        if item[0][1] and item[0][5] <= 1.75:
+            draw_star_label(item)
+    for item in sorted_visible:
+        if item[0][1] and item[0][5] > 1.75:
+            draw_star_label(item)
+
+    add('</g>')
+
+    # Cardinal directions (outside disc)
+    for az, cn, en in [(0, "北", "N"), (90, "东", "E"), (180, "南", "S"), (270, "西", "W")]:
+        a = math.radians(az)
+        tx = cx - (R + 36) * math.sin(a)
+        ty = cy - (R + 36) * math.cos(a)
+        add(_text(tx, ty + 4, cn, 28, theme["label"], family="serif", weight="600", spacing=1))
+        add(_text(tx, ty + 24, en, 13, theme["muted"], anchor="middle", spacing=2, opacity=0.85))
+
+    # Highlights: average altitude of visible stars per constellation
+    highlights = []
+    for cn, en, chains in CONSTELLATIONS:
+        keys = []
+        for chain in chains:
+            for k in chain:
+                if k not in keys:
+                    keys.append(k)
+        alts, azs = [], []
+        for k in keys:
+            s = STAR_BY_KEY[k]
+            alt, az = alt_az_star(s)
+            if alt >= 12:
+                alts.append(alt)
+                azs.append(az)
+        if len(alts) >= 2:
+            mean_alt = sum(alts) / len(alts)
+            sa = sum(math.sin(math.radians(a)) for a in azs)
+            ca = sum(math.cos(math.radians(a)) for a in azs)
+            mean_az = math.degrees(math.atan2(sa, ca)) % 360
+            highlights.append((mean_alt, cn, en, mean_az))
+    highlights.sort(reverse=True)
+    highlights = highlights[:6]
+
+    # Lower panel
+    line_y = 1118
+    add(f'<line x1="95" y1="{line_y}" x2="{W-95}" y2="{line_y}" stroke="{theme["accent"]}" stroke-opacity="0.35" stroke-width="1"/>')
+    add(_text(95, 1162, "今晚看什么", 25, theme["text"], family="serif", weight="600", anchor="start", spacing=2))
+    add(_text(95 + 168, 1162, "TONIGHT'S HIGHLIGHTS", 14, theme["muted"], anchor="start", spacing=3, opacity=0.85))
+
+    _, illum, moon_cn, moon_en = moon_phase(dt, args.tz)
+    moon_text = f"月相 Moon · {moon_cn} {int(round(illum * 100))}%"
+    add(_text(W - 95, 1162, moon_text, 16, theme["muted"], anchor="end", spacing=1, opacity=0.95))
+
+    if highlights:
+        col_x = [95, 388, 681]
+        row_y = [1220, 1305]
+        for i, (mean_alt, cn, en, mean_az) in enumerate(highlights):
+            col = i % 3
+            row = i // 3
+            x = col_x[col]
+            y = row_y[row]
+            dc, de = direction_name(mean_az)
+            add(f'<rect x="{x}" y="{y-32}" width="274" height="62" rx="7" fill="{theme["card"]}" fill-opacity="{0.62 if args.theme == "dark" else 0.72}" stroke="{theme["card_stroke"]}" stroke-opacity="0.4" stroke-width="1"/>')
+            add(_text(x + 16, y - 6, f"{cn} {en}", 21, theme["text"], family="serif", anchor="start", weight="600"))
+            add(_text(x + 16, y + 20, f"{dc} {de} · 高度 Alt {mean_alt:.0f}°", 14, theme["muted"], anchor="start"))
+    else:
+        add(_text(cx, 1250, "今晚地平线上没有足够的亮星座——换个时间或地点看看吧。", 18, theme["muted"], anchor="middle"))
+
+    # Footer
+    add(f'<line x1="95" y1="1372" x2="{W-95}" y2="1372" stroke="{theme["accent"]}" stroke-opacity="0.28" stroke-width="1"/>')
+    lst_text = f"{int(lst):02d}h {int((lst % 1) * 60):02d}m"
+    foot1 = f"北纬 {lat:.2f}°  ·  东经 {args.lon:.2f}°  ·  本地恒星时 LST {lst_text}  ·  星位为近似值"
+    add(_text(cx, 1407, foot1, 15, theme["muted"], anchor="middle", spacing=1, opacity=0.9))
+    add(_text(cx, 1438, "Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing & teaching — not for navigation",
+              12, theme["muted"], anchor="middle", spacing=0.5, opacity=0.7))
+
+    add('</svg>')
+    return "\n".join(out), highlights, (moon_cn, moon_en, illum)
+
+
+def main():
+    today = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
+    p = argparse.ArgumentParser(description="Starleaf · 星笺 — 生成可打印的今晚星空单页（A4 SVG）")
+    p.add_argument("--date", default=today, help="日期 YYYY-MM-DD（默认今天）")
+    p.add_argument("--time", default="21:00", help="当地时间 HH:MM（默认 21:00）")
+    p.add_argument("--lat", type=float, default=31.23, help="纬度（默认上海 31.23）")
+    p.add_argument("--lon", type=float, default=121.47, help="经度（默认上海 121.47）")
+    p.add_argument("--tz", type=float, default=8.0, help="时区（默认 8）")
+    p.add_argument("--place", default="上海 Shanghai", help="地点文字（默认 上海 Shanghai）")
+    p.add_argument("--title", default="今晚的星空", help="标题（默认 今晚的星空）")
+    p.add_argument("--theme", choices=["dark", "print"], default="dark", help="主题：dark / print")
+    p.add_argument("--out", default="starleaf.svg", help="输出 SVG 路径")
+    p.add_argument("--table", action="store_true", help="在终端打印可见亮星表，便于核对")
+    args = p.parse_args()
+
+    svg, highlights, moon = make_svg(args)
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+    print(f"Starleaf -> {args.out}  ({len(svg):,} chars, theme={args.theme})")
+    print(f"Moon: {moon[0]} {moon[1]} · {int(round(moon[2] * 100))}% illuminated")
+    if highlights:
+        print("Tonight's highlights:")
+        for mean_alt, cn, en, mean_az in highlights:
+            dc, de = direction_name(mean_az)
+            print(f"  {cn} {en}: {dc}/{de}, avg alt {mean_alt:.0f}°")
+
+    if args.table:
+        dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
+        lst, utc = lst_hours(dt, args.lon, args.tz)
+        print(f"\nLST = {lst:.3f} h; UTC = {utc:%Y-%m-%d %H:%M}")
+        vis = []
+        for s in STARS:
+            alt, az = alt_az(s[3], s[4], args.lat, lst)
+            if alt > 0:
+                vis.append((alt, az, s[5], s[1] or s[2]))
+        for alt, az, mag, nm in sorted(vis, key=lambda t: -t[0]):
+            print(f"alt {alt:5.1f}  az {az:6.1f}  mag {mag:5.2f}  {nm}")
+
+
+if __name__ == "__main__":
+    main()
