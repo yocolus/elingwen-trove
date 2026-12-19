@@ -46,8 +46,15 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_longitude(121.47), "东经 121.47°")
         self.assertEqual(starleaf.format_longitude(-70.5), "西经 70.50°")
 
+    def test_utc_offset_format(self):
+        self.assertEqual(starleaf.format_utc_offset(8), "UTC+8")
+        self.assertEqual(starleaf.format_utc_offset(11), "UTC+11")
+        self.assertEqual(starleaf.format_utc_offset(5.5), "UTC+5:30")
+        self.assertEqual(starleaf.format_utc_offset(-5), "UTC-5")
+        self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
+
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.1.1")
+        self.assertEqual(starleaf.__version__, "0.2.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -59,6 +66,52 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(data["project"]["name"], "starleaf")
         self.assertEqual(data["project"]["scripts"]["starleaf"], "starleaf:main")
         self.assertEqual(data["tool"]["setuptools"]["py-modules"], ["starleaf"])
+
+
+class CityPresetTests(unittest.TestCase):
+    def _args(self, **overrides):
+        base = dict(
+            city=None, date="2026-12-19", time="21:00",
+            lat=None, lon=None, tz=None, place=None,
+        )
+        base.update(overrides)
+        return Namespace(**base)
+
+    def test_default_city_is_shanghai(self):
+        args = starleaf.resolve_city_defaults(self._args())
+        self.assertEqual(args.lat, 31.23)
+        self.assertEqual(args.lon, 121.47)
+        self.assertEqual(args.tz, 8.0)
+        self.assertEqual(args.place, "上海 Shanghai")
+
+    def test_city_defaults_tokyo(self):
+        args = starleaf.resolve_city_defaults(self._args(city="tokyo"))
+        self.assertEqual((args.lat, args.lon, args.tz, args.place),
+                         (35.68, 139.69, 9.0, "东京 Tokyo"))
+
+    def test_explicit_overrides_beat_city_preset(self):
+        args = starleaf.resolve_city_defaults(
+            self._args(city="tokyo", lat=10.0, tz=0.0, place="自定义地点")
+        )
+        self.assertEqual(args.lat, 10.0)
+        self.assertEqual(args.lon, 139.69)
+        self.assertEqual(args.tz, 0.0)
+        self.assertEqual(args.place, "自定义地点")
+
+    def test_dst_offsets(self):
+        def off(city, month):
+            return starleaf.city_timezone_offset(city, datetime(2026, month, 19, 21, 0))
+
+        self.assertEqual(off("sydney", 1), 11.0)   # southern summer
+        self.assertEqual(off("sydney", 7), 10.0)
+        self.assertEqual(off("london", 7), 1.0)
+        self.assertEqual(off("london", 12), 0.0)
+        self.assertEqual(off("new-york", 7), -4.0)
+        self.assertEqual(off("new-york", 12), -5.0)
+        self.assertEqual(off("reykjavik", 7), 0.0)
+        self.assertEqual(off("delhi", 12), 5.5)
+        self.assertEqual(off("auckland", 1), 13.0)
+        self.assertEqual(off("auckland", 7), 12.0)
 
 
 class SvgTests(unittest.TestCase):

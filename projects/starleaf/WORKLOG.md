@@ -96,3 +96,20 @@
 
 - The build step uses setuptools (pip fetches it in an isolated build environment); the installed tool still has zero runtime dependencies.
 - Not published to PyPI yet.
+
+## Session 05 — 2026-12-19 (city presets & DST)
+
+**Goal:** make Starleaf easy to use anywhere without looking up coordinates and UTC offsets.
+
+**Done**
+
+- Added 12 public city-centre presets: Shanghai, Beijing, Tokyo, Singapore, Sydney, Auckland, London, Paris, Reykjavík, New York, Los Angeles, New Delhi.
+- Added `--city` and `--list-cities`; `--lat`/`--lon`/`--tz`/`--place` now default from the selected city and still accept explicit overrides.
+- Since this Windows Python has no system `tzdata`, added small standard-library DST rules for London, Paris, New York, Los Angeles, Sydney, and Auckland instead of pulling in a dependency. Checked that `--city sydney` on 2026-12-19 produces the same chart as the earlier explicit UTC+11 sample.
+- Generated Tokyo and Reykjavík sample sheets and checked them visually (Reykjavík's high-latitude sky packs the northern constellations near the zenith nicely; the southern horizon still shows Orion low in the east).
+- Added 4 city/timezone tests and UTC-offset formatting → 19 stdlib tests total.
+- Bumped version to `0.2.0`, added a small changelog and a GitHub Actions test workflow.
+
+**Next sessions**
+
+- Maybe add a compact planisphere-style `print` twin for winter handouts, or expand the southern-sky star/constellation set — or start the next Trove project.

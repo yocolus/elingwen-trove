@@ -17,12 +17,13 @@ beginner stargazers and teaching — not a navigation or ephemeris tool.
 from __future__ import annotations
 
 import argparse
+import calendar
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -205,6 +206,37 @@ THEMES = {
 SYNODIC_MONTH = 29.530588853
 NEW_MOON_EPOCH = datetime(2000, 1, 6, 18, 14)
 
+DEFAULT_CITY = "shanghai"
+
+# Public city-centre coordinates (rounded to ~0.01°) and standard UTC offsets.
+# DST rules are handled separately below, using only the standard library.
+CITY_PRESETS = {
+    "shanghai": {"lat": 31.23, "lon": 121.47, "tz": 8.0, "place": "上海 Shanghai"},
+    "beijing": {"lat": 39.90, "lon": 116.41, "tz": 8.0, "place": "北京 Beijing"},
+    "tokyo": {"lat": 35.68, "lon": 139.69, "tz": 9.0, "place": "东京 Tokyo"},
+    "singapore": {"lat": 1.35, "lon": 103.82, "tz": 8.0, "place": "新加坡 Singapore"},
+    "sydney": {"lat": -33.87, "lon": 151.21, "tz": 10.0, "place": "悉尼 Sydney"},
+    "auckland": {"lat": -36.85, "lon": 174.76, "tz": 12.0, "place": "奥克兰 Auckland"},
+    "london": {"lat": 51.51, "lon": -0.13, "tz": 0.0, "place": "伦敦 London"},
+    "paris": {"lat": 48.86, "lon": 2.35, "tz": 1.0, "place": "巴黎 Paris"},
+    "reykjavik": {"lat": 64.15, "lon": -21.94, "tz": 0.0, "place": "雷克雅未克 Reykjavík"},
+    "new-york": {"lat": 40.71, "lon": -74.01, "tz": -5.0, "place": "纽约 New York"},
+    "los-angeles": {"lat": 34.05, "lon": -118.24, "tz": -8.0, "place": "洛杉矶 Los Angeles"},
+    "delhi": {"lat": 28.61, "lon": 77.21, "tz": 5.5, "place": "新德里 New Delhi"},
+}
+
+# Wall-clock boundaries for the few presets that observe daylight saving time.
+# Specs are ("last", month, hour, minute) or ("nth", month, n, hour, minute),
+# always referring to a Sunday.
+CITY_DST = {
+    "london": {"start": ("last", 3, 1, 0), "end": ("last", 10, 2, 0)},
+    "paris": {"start": ("last", 3, 2, 0), "end": ("last", 10, 3, 0)},
+    "new-york": {"start": ("nth", 3, 2, 2, 0), "end": ("nth", 11, 1, 2, 0)},
+    "los-angeles": {"start": ("nth", 3, 2, 2, 0), "end": ("nth", 11, 1, 2, 0)},
+    "sydney": {"south": True, "start": ("nth", 10, 1, 2, 0), "end": ("nth", 4, 1, 3, 0)},
+    "auckland": {"south": True, "start": ("last", 9, 2, 0), "end": ("nth", 4, 1, 3, 0)},
+}
+
 
 # ---------------------------------------------------------------------------
 # Astronomy helpers
@@ -308,6 +340,69 @@ def format_longitude(lon: float) -> str:
     return f"{'东经' if lon >= 0 else '西经'} {abs(lon):.2f}°"
 
 
+def format_utc_offset(hours: float) -> str:
+    sign = "+" if hours >= 0 else "-"
+    total_minutes = int(round(abs(hours) * 60))
+    whole, minutes = divmod(total_minutes, 60)
+    return f"UTC{sign}{whole}:{minutes:02d}" if minutes else f"UTC{sign}{whole}"
+
+
+def _last_sunday(year: int, month: int) -> int:
+    d = calendar.monthrange(year, month)[1]
+    while date(year, month, d).weekday() != 6:  # Sunday
+        d -= 1
+    return d
+
+
+def _nth_sunday(year: int, month: int, n: int) -> int:
+    first = date(year, month, 1)
+    first_sunday = 1 + (6 - first.weekday()) % 7
+    return first_sunday + (n - 1) * 7
+
+
+def _dst_boundary(year: int, spec) -> datetime:
+    if spec[0] == "last":
+        _, month, hour, minute = spec
+        day = _last_sunday(year, month)
+    else:
+        _, month, n, hour, minute = spec
+        day = _nth_sunday(year, month, n)
+    return datetime(year, month, day, hour, minute)
+
+
+def city_timezone_offset(city_key: str, dt: datetime) -> float:
+    """Return the UTC offset (hours) for a naive local datetime and city preset."""
+    city = CITY_PRESETS[city_key]
+    rule = CITY_DST.get(city_key)
+    if not rule:
+        return city["tz"]
+    start = _dst_boundary(dt.year, rule["start"])
+    end = _dst_boundary(dt.year, rule["end"])
+    if rule.get("south"):
+        active = dt < end or dt >= start
+    else:
+        active = start <= dt < end
+    return city["tz"] + (1.0 if active else 0.0)
+
+
+def resolve_city_defaults(args):
+    """Fill city-derived lat/lon/tz/place defaults when the caller left them unset."""
+    city_key = getattr(args, "city", None) or DEFAULT_CITY
+    if city_key not in CITY_PRESETS:
+        raise ValueError(f"unknown city preset: {city_key}")
+    city = CITY_PRESETS[city_key]
+    dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
+    if getattr(args, "lat", None) is None:
+        args.lat = city["lat"]
+    if getattr(args, "lon", None) is None:
+        args.lon = city["lon"]
+    if getattr(args, "place", None) is None:
+        args.place = city["place"]
+    if getattr(args, "tz", None) is None:
+        args.tz = city_timezone_offset(city_key, dt)
+    return args
+
+
 # ---------------------------------------------------------------------------
 # Label collision helper
 # ---------------------------------------------------------------------------
@@ -406,7 +501,7 @@ def make_svg(args):
     add(_text(cx, 62, "STARLEAF · ELINGWEN'S TROVE", 15, theme["accent"], anchor="middle", spacing=4, opacity=0.9))
     add(_text(cx, 126, args.title, 56, theme["text"], family="serif", weight="600", spacing=8))
     add(_text(cx, 168, "TONIGHT'S SKY", 21, theme["muted"], anchor="middle", spacing=7, opacity=0.85))
-    tz_label = f"UTC{args.tz:+g}"
+    tz_label = format_utc_offset(args.tz)
     meta = f"{args.place}  ·  {dt.year} 年 {dt.month} 月 {dt.day} 日  ·  {args.time}  ·  {tz_label}"
     add(_text(cx, 210, meta, 21, theme["muted"], anchor="middle", spacing=1, opacity=0.95))
     add(f'<line x1="{cx-160}" y1="232" x2="{cx+160}" y2="232" stroke="{theme["accent"]}" stroke-opacity="0.55" stroke-width="1.3"/>')
@@ -716,17 +811,29 @@ def main():
     today = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
     p = argparse.ArgumentParser(description="Starleaf · 星笺 — 生成可打印的今晚星空单页（A4 SVG）")
     p.add_argument("--version", action="version", version=f"Starleaf {__version__}")
+    p.add_argument("--city", choices=sorted(CITY_PRESETS), default=None,
+                   help=f"城市预设（默认 {DEFAULT_CITY}；--list-cities 查看全部）")
+    p.add_argument("--list-cities", action="store_true", help="列出所有城市预设后退出")
     p.add_argument("--date", default=today, help="日期 YYYY-MM-DD（默认今天）")
     p.add_argument("--time", default="21:00", help="当地时间 HH:MM（默认 21:00）")
-    p.add_argument("--lat", type=float, default=31.23, help="纬度（默认上海 31.23）")
-    p.add_argument("--lon", type=float, default=121.47, help="经度（默认上海 121.47）")
-    p.add_argument("--tz", type=float, default=8.0, help="时区（默认 8）")
-    p.add_argument("--place", default="上海 Shanghai", help="地点文字（默认 上海 Shanghai）")
+    p.add_argument("--lat", type=float, default=None, help="覆盖城市预设纬度")
+    p.add_argument("--lon", type=float, default=None, help="覆盖城市预设经度")
+    p.add_argument("--tz", type=float, default=None, help="覆盖城市预设时区（小时，自动处理夏令时）")
+    p.add_argument("--place", default=None, help="覆盖城市预设的地点文字")
     p.add_argument("--title", default="今晚的星空", help="标题（默认 今晚的星空）")
     p.add_argument("--theme", choices=["dark", "print"], default="dark", help="主题：dark / print")
     p.add_argument("--out", default="starleaf.svg", help="输出 SVG 路径")
     p.add_argument("--table", action="store_true", help="在终端打印可见亮星表，便于核对")
     args = p.parse_args()
+
+    if args.list_cities:
+        print("Available city presets:")
+        for key in sorted(CITY_PRESETS):
+            c = CITY_PRESETS[key]
+            dst = " + DST" if key in CITY_DST else ""
+            print(f"  {key:<12} {c['place']}  ({c['lat']:.2f}, {c['lon']:.2f}, {format_utc_offset(c['tz'])}{dst})")
+        return
+    args = resolve_city_defaults(args)
 
     svg, highlights, moon = make_svg(args)
     with open(args.out, "w", encoding="utf-8") as f:

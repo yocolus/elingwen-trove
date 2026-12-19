@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**Status:** v0.1.1 — installable package (2026-12-19)
+**Status:** v0.2.0 — city presets & DST-aware timezones (2026-12-19)
 
 Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
 
@@ -13,6 +13,10 @@ Requires Python 3.10+ (standard library only).
 ```bash
 python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 \
   --place "上海 Shanghai" --theme print --out sky.svg
+
+# Or just pick a city preset:
+python starleaf.py --city tokyo --date 2026-12-19 --out tokyo.svg
+python starleaf.py --list-cities
 ```
 
 Optional: install it as a command from the `projects/starleaf` folder:
@@ -25,11 +29,17 @@ starleaf --date 2026-12-19 --time 21:00 --theme print --out sky.svg
 
 Open `sky.svg` in a browser to inspect it, or print it to PDF at A4 size. Two themes: `dark` (screen / night) and `print` (light, ink-friendly). All options: `python starleaf.py --help`; version: `python starleaf.py --version`.
 
-First samples (Shanghai, 21:00 UTC+8):
+### City presets
 
-- Winter — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
-- Summer — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
-- Southern Hemisphere — Sydney, 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
+`--city` fills in public city-centre coordinates, the place label, and the right timezone. `--list-cities` shows all 12 presets: Shanghai, Beijing, Tokyo, Singapore, Sydney, Auckland, London, Paris, Reykjavík, New York, Los Angeles, and New Delhi. Daylight saving for London, Paris, New York, Los Angeles, Sydney, and Auckland is handled by small built-in rules (no `tzdata` package needed). Explicit `--lat`, `--lon`, `--tz`, or `--place` values always override the preset.
+
+Samples (all at 21:00 local time):
+
+- Shanghai winter — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+- Shanghai summer — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
+- Sydney (southern hemisphere) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
+- Tokyo — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-tokyo-dark.png) · [dark SVG](examples/starleaf-2026-12-19-tokyo-dark.svg)
+- Reykjavík (high latitude) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-reykjavik-dark.png) · [dark SVG](examples/starleaf-2026-12-19-reykjavik-dark.svg)
 
 Labels use collision-aware placement with faint leader lines when a star sits in a crowded patch; all visible named stars brighter than magnitude 2.0 are labelled on the two Shanghai sample nights (and brighter than 1.9 on the Sydney sample).
 
@@ -54,7 +64,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 
 **In scope**
 
-- Pure Python 3 standard library — one script (or small package), no `pip install`, no network, no catalog downloads.
+- Pure Python 3 standard library — one script (or small package), no required `pip install`, no network, no catalog downloads; an optional console entry point is available for convenience.
 - CLI: `python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 --place "上海 Shanghai" --title "今晚的星空" --theme print --out sky.svg`.
 - Output: A4 portrait SVG (210 × 297 mm ratio), two themes: `dark` (screen / night) and `print` (ink-friendly light paper).
 - A circular zenith chart with bright stars, major constellation lines, Chinese and English star/constellation names, horizon directions, and altitude rings.
@@ -98,6 +108,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - **M3 — Handout polish (2026-12-19, done):** collision-aware labels with leader lines; winter + summer + Southern Hemisphere samples; label-placement tests.
 - **M4 — v0.1.0 release (2026-12-19, done):** `--version`, MIT license, README usage and example sheets, GitHub tag.
 - **M5 — v0.1.1 installable package (2026-12-19, done):** `pyproject.toml`, `starleaf` console entry point, fresh-venv `pip install .` check, 14 stdlib tests, GitHub tag.
+- **M6 — v0.2.0 city presets (2026-12-19, done):** 12 public city-centre presets, `--city`, `--list-cities`, built-in standard-library DST rules, Tokyo + Reykjavík samples, 19 stdlib tests, GitHub tag.
 - **Later (not promised):** city presets, more constellations, southern-sky data, optional PNG export via system tools, printable double-sided A5 card.
 
 ## Research sources

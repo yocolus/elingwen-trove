@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**状态：** v0.1.1 — 可安装的小工具（2026-12-19）
+**状态：** v0.2.0 — 城市预设与自动夏令时（2026-12-19）
 
 Starleaf 是一个**零依赖、离线运行的 Python 小工具**：输入任意日期、时间和地点，就生成一张**可打印的单页今晚星空笺**——圆形全天星图，加上一小栏“今晚看什么”，星名和星座名中英双语。
 
@@ -13,6 +13,10 @@ Starleaf 是一个**零依赖、离线运行的 Python 小工具**：输入任�
 ```bash
 python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 \
   --place "上海 Shanghai" --theme print --out sky.svg
+
+# 或者直接用城市预设：
+python starleaf.py --city tokyo --date 2026-12-19 --out tokyo.svg
+python starleaf.py --list-cities
 ```
 
 也可以可选地安装成命令（在 `projects/starleaf` 目录下）：
@@ -25,11 +29,17 @@ starleaf --date 2026-12-19 --time 21:00 --theme print --out sky.svg
 
 用浏览器打开 `sky.svg` 查看，或按 A4 打印成 PDF。两种主题：`dark`（屏幕/夜间）与 `print`（浅色省墨纸面）。全部参数见 `python starleaf.py --help`；版本号见 `python starleaf.py --version`。
 
-首批样张（21:00 当地时间）：
+### 城市预设
+
+`--city` 会自动填入公开的城市中心坐标、地点名和对应时区；`--list-cities` 可列出全部 12 个预设：上海、北京、东京、新加坡、悉尼、奥克兰、伦敦、巴黎、雷克雅未克、纽约、洛杉矶、新德里。伦敦、巴黎、纽约、洛杉矶、悉尼和奥克兰的夏令时由内置的小规则计算（不需要安装 `tzdata`）。显式传入的 `--lat`、`--lon`、`--tz` 或 `--place` 会覆盖预设。
+
+样张（均为当地时间 21:00）：
 
 - 上海冬季 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [浅色预览](examples/starleaf-2026-12-19-shanghai-print.png) · [浅色 SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
 - 上海夏季 — 2026-06-21：[深色预览](examples/starleaf-2026-06-21-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
 - 南半球悉尼 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-sydney-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
+- 东京 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-tokyo-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-tokyo-dark.svg)
+- 高纬度雷克雅未克 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-reykjavik-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-reykjavik-dark.svg)
 
 标签会做碰撞避让，在拥挤天区用淡淡的引导线连回星点；两张上海样张中所有可见且亮于 2.0 等的有名字亮星都有标注（悉尼样张为亮于 1.9 等）。
 
@@ -54,7 +64,7 @@ Starleaf 想做的是这个小小的缺口：**一条命令，一张纸，打印
 
 **做**
 
-- 纯 Python 3 标准库——单文件脚本（或小包），不 `pip install`、不联网、不下载星表。
+- 纯 Python 3 标准库——单文件脚本（或小包），不强制 `pip install`、不联网、不下载星表；另提供可选命令行安装入口。
 - 命令行：`python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 8 --place "上海 Shanghai" --title "今晚的星空" --theme print --out sky.svg`。
 - 输出 A4 竖版 SVG（210 × 297 mm 比例），两种主题：`dark`（屏幕/夜间）与 `print`（省墨浅色纸面）。
 - 圆形天顶星图：亮星、主要星座连线、中英文星名与星座名、地平方向、地平高度圈。
@@ -98,6 +108,7 @@ Starleaf 想做的是这个小小的缺口：**一条命令，一张纸，打印
 - **M3 — 讲义打磨（2026-12-19，已完成）：** 碰撞避让标签与引导线；冬季 + 夏季 + 南半球样张；亮星标注测试。
 - **M4 — v0.1.0 发布（2026-12-19，已完成）：** `--version`、MIT 许可证、README 用法与示例星笺、GitHub 标签。
 - **M5 — v0.1.1 可安装包（2026-12-19，已完成）：** `pyproject.toml`、`starleaf` 命令行入口、干净虚拟环境 `pip install .` 验证、14 个标准库测试、GitHub 标签。
+- **M6 — v0.2.0 城市预设（2026-12-19，已完成）：** 12 个公开城市中心预设、`--city`、`--list-cities`、标准库内置夏令时规则、东京 + 雷克雅未克样张、19 个标准库测试、GitHub 标签。
 - **以后（不承诺）：** 城市预设、更多星座、南天数据、调用系统工具导出 PNG、A5 双面卡片。
 
 ## 调研来源
