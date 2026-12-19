@@ -22,7 +22,7 @@ import random
 from datetime import datetime, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # ---------------------------------------------------------------------------
 # Star catalog

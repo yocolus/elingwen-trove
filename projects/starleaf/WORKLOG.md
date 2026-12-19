@@ -78,3 +78,21 @@
 
 - Maybe add a small `pyproject.toml` / `python -m` entry point if people want to install it as a command.
 - More locations and a proper constellation-data expansion for the southern sky (currently northern-biased).
+
+## Session 04 — 2026-12-19 (packaging)
+
+**Goal:** turn Starleaf from a single script into a minimal installable command-line package.
+
+**Done**
+
+- Added `pyproject.toml` using the setuptools build backend: single module `starleaf`, dynamic version from `starleaf.__version__`, `starleaf = starleaf:main` console script, zero runtime dependencies.
+- Added build artifacts (`build/`, `dist/`, `*.egg-info/`) to `.gitignore`.
+- Added optional `pip install .` instructions to both project READMEs.
+- Tested in a fresh temporary virtual environment: `pip install .` succeeded, `starleaf --version` reported the package version, and the installed `starleaf` command generated a Shanghai print SVG from outside the project folder.
+- Added a small `pyproject.toml` metadata test → 14 stdlib tests total.
+- Bumped version to `0.1.1` and tagged the packaging release.
+
+**Notes**
+
+- The build step uses setuptools (pip fetches it in an isolated build environment); the installed tool still has zero runtime dependencies.
+- Not published to PyPI yet.

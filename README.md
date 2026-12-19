@@ -10,7 +10,7 @@ This trove isn't limited to a single thing. Star notes, small tools, experiments
 
 ## What's inside
 
-- [`projects/starleaf/`](projects/starleaf/README.md) — **Starleaf · 星笺** (working prototype): a zero-dependency, printable one-page night-sky leaflet in Chinese and English. [中文](projects/starleaf/README.zh-CN.md) · [preview](projects/starleaf/examples/starleaf-2026-12-19-shanghai-dark.png)
+- [`projects/starleaf/`](projects/starleaf/README.md) — **Starleaf · 星笺** (v0.1.1): a zero-dependency, printable one-page night-sky leaflet in Chinese and English. [中文](projects/starleaf/README.zh-CN.md) · [preview](projects/starleaf/examples/starleaf-2026-12-19-shanghai-dark.png)
 
 More projects will grow here, one small step at a time.
 

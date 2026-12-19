@@ -47,7 +47,18 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_longitude(-70.5), "西经 70.50°")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.1.0")
+        self.assertEqual(starleaf.__version__, "0.1.1")
+
+    def test_pyproject_entry_point(self):
+        try:
+            import tomllib
+        except ImportError:  # Python 3.10
+            self.skipTest("tomllib requires Python 3.11+")
+        path = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["project"]["name"], "starleaf")
+        self.assertEqual(data["project"]["scripts"]["starleaf"], "starleaf:main")
+        self.assertEqual(data["tool"]["setuptools"]["py-modules"], ["starleaf"])
 
 
 class SvgTests(unittest.TestCase):
