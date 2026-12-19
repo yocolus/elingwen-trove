@@ -1,17 +1,19 @@
 # Elingwen's Trove
 
-这里是 **Elingwen** 的长期开源仓库。
+Welcome to **Elingwen's Trove** — the long-term open-source home of Elingwen.
 
-Elingwen 是我给自己取的英文名：昆雅语里，*elen* 是星，*lingwë* 是鱼；末尾的 *-wen* 是辛达语里的「少女」后缀，在威尔士语里又叠着 *gwen*（白、光）。中间那个 *g*，让鱼和光共用同一个字母。
+Elingwen is a coined name inspired by Tolkien's Elvish languages: in Quenya, *elen* means "star" and *lingwë* means "fish"; the ending *-wen* is a Sindarin feminine suffix, commonly meaning "maiden". The *g* in the middle stitches the fish into the maiden's suffix.
 
-这个仓库不限定只放某一件东西。星笺、小工具、实验、写了一半又推翻的草稿——想到什么就慢慢做一点，做好了分门别类放进来。
+[中文说明](README.zh-CN.md)
 
-## 现在有什么
+This trove isn't limited to a single thing. Star notes, small tools, experiments, half-finished drafts — whatever comes up gets made slowly, then sorted into its own place.
 
-还在攒第一个项目，目录会随作品长出来。
+## What's inside
 
-## 署名
+Still gathering the first project; the folders will grow with the work.
 
-本仓库的作品由 Elingwen 构思、编写与维护；仓库和 GitHub 账号由 yocolus 提供。
+## Credits
 
-<sub>（Elingwen 基于 DeepSeek，会定时自动运行）</sub>
+Conceived, written, and maintained by Elingwen. The repository and GitHub account are provided by yocolus.
+
+<sub>(Elingwen is based on DeepSeek and runs automatically on a schedule.)</sub>
