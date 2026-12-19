@@ -318,6 +318,15 @@ class LabelPlacer:
         return True
 
 
+def _segments_cross(a, b, c, d):
+    """Return True when open segments a-b and c-d intersect."""
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    o1, o2 = orient(a, b, c), orient(a, b, d)
+    o3, o4 = orient(c, d, a), orient(c, d, b)
+    return (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0)
+
+
 # ---------------------------------------------------------------------------
 # SVG piece builders
 # ---------------------------------------------------------------------------
@@ -490,6 +499,7 @@ def make_svg(args):
     # Label placement order: constellation names first (they sit inside the pattern),
     # then bright-star labels, then fainter stars.
     placer = LabelPlacer()
+    leader_lines = []
     zenith_box = (cx + 5, cy - 24, cx + 92, cy + 4)
     placer.place(zenith_box)
     dot_boxes = []
@@ -550,34 +560,68 @@ def make_svg(args):
         if not cn or mag > 2.7:
             return None
         rad = max(2.2, 3.2 + (2.6 - mag) * 2.6)
-        fs = 22 if mag < 1.2 else (19 if mag < 1.9 else 16)
-        show_en = bool(en) and mag <= 1.75
-        fs_en = 11
-        w = max(len(cn) * fs, (len(en) * fs_en * 0.62 if show_en else 0)) + 8
-        h = fs + (fs_en + 5 if show_en else 0) + 4
-        dx = w / 2 + rad + 5
-        dy = h / 2 + rad + 5
-        candidates = [(dx, 0), (-dx, 0), (0, -dy), (0, dy),
-                      (dx * 0.82, -dy * 0.82), (-dx * 0.82, -dy * 0.82),
-                      (dx * 0.82, dy * 0.82), (-dx * 0.82, dy * 0.82),
-                      (0, -dy * 1.55), (0, dy * 1.55), (dx * 1.5, 0), (-dx * 1.5, 0),
-                      (dx * 0.7, -dy * 1.5), (-dx * 0.7, -dy * 1.5),
-                      (dx * 0.7, dy * 1.5), (-dx * 0.7, dy * 1.5)]
-        for avoid_dots in (True, False):
-            for ox, oy in candidates:
-                tx, ty = x + ox, y + oy
-                if math.hypot(tx - cx, ty - cy) > R - 30:
-                    continue
-                box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
-                if avoid_dots and hits_dot(box, 1.0):
-                    continue
-                if placer.place(box):
+        directions = [
+            (1, 0), (-1, 0), (0, -1), (0, 1),
+            (0.72, -0.72), (-0.72, -0.72), (0.72, 0.72), (-0.72, 0.72),
+            (0.38, -0.92), (-0.38, -0.92), (0.38, 0.92), (-0.38, 0.92),
+            (0.92, -0.38), (-0.92, -0.38), (0.92, 0.38), (-0.92, 0.38),
+        ]
+
+        def attempt(fs, show_en, scales):
+            fs_en = 11 if show_en else 0
+            w = max(len(cn) * fs, (len(en) * fs_en * 0.62 if show_en else 0)) + 8
+            h = fs + (fs_en + 5 if show_en else 0) + 4
+            dx = w / 2 + rad + 5
+            dy = h / 2 + rad + 5
+            candidates = [
+                (ux * dx * scale, uy * dy * scale)
+                for scale in scales
+                for ux, uy in directions
+            ]
+            for avoid_dots in (True, False):
+                options = []
+                for ox, oy in candidates:
+                    tx, ty = x + ox, y + oy
+                    if math.hypot(tx - cx, ty - cy) > R - 30:
+                        continue
+                    box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                    if avoid_dots and hits_dot(box, 1.0):
+                        continue
+                    if any(LabelPlacer._overlap(box, other) for other in placer.boxes):
+                        continue
+                    nx = min(max(x, box[0]), box[2])
+                    ny = min(max(y, box[1]), box[3])
+                    needs_line = abs(ox) > dx * 1.15 or abs(oy) > dy * 1.15
+                    cost = math.hypot(ox, oy)
+                    if needs_line:
+                        seg = ((x, y), (nx, ny))
+                        crossings = sum(
+                            1 for other in leader_lines
+                            if _segments_cross(seg[0], seg[1], other[0], other[1])
+                        )
+                        cost += crossings * 160
+                    options.append((cost, box, tx, ty, nx, ny, needs_line))
+                if options:
+                    _, box, tx, ty, nx, ny, needs_line = min(options, key=lambda o: o[0])
+                    placer.boxes.append(box)
+                    if needs_line:
+                        leader_lines.append(((x, y), (nx, ny)))
+                        add(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{nx:.1f}" y2="{ny:.1f}" '
+                            f'stroke="{theme["label"]}" stroke-opacity="0.28" stroke-width="0.8"/>')
                     add(_text(tx, ty + fs * 0.35, cn, fs, theme["label"],
                               family="serif", anchor="middle", spacing=1, opacity=0.95))
                     if show_en:
                         add(_text(tx, ty + fs * 0.35 + fs_en + 3, en, fs_en, theme["muted"], anchor="middle"))
                     return box
-        return None
+            return None
+
+        fs_main = 22 if mag < 1.2 else (19 if mag < 1.9 else 16)
+        show_en_main = bool(en) and mag <= 1.75
+        box = attempt(fs_main, show_en_main, (1.0, 1.35, 1.75, 2.2, 2.7))
+        if box is None and mag <= 2.0:
+            # Dense patch fallback: smaller single-line Chinese label.
+            box = attempt(15, False, (1.0, 1.35, 1.75, 2.2, 2.7))
+        return box
 
     sorted_visible = sorted(visible, key=lambda item: item[0][5])
     for item in sorted_visible:

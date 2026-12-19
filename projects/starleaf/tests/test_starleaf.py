@@ -65,6 +65,24 @@ class SvgTests(unittest.TestCase):
         # The filter is defined in defs, but print stars should not reference it.
         self.assertNotIn('filter="url(#glow)"', svg)
 
+    def test_bright_star_labels_present_on_sample_nights(self):
+        for date in ("2026-12-19", "2026-06-21"):
+            args = self._args("dark")
+            args.date = date
+            svg, _, _ = starleaf.make_svg(args)
+            dt = datetime.strptime(f"{date} 21:00", "%Y-%m-%d %H:%M")
+            lst, _ = starleaf.lst_hours(dt, 121.47, 8.0)
+            missing = [
+                s[1] for s in starleaf.STARS
+                if starleaf.alt_az(s[3], s[4], 31.23, lst)[0] >= 1
+                and s[1] and s[5] <= 2.0 and s[1] not in svg
+            ]
+            self.assertEqual(missing, [], f"{date}: missing bright labels {missing}")
+
+    def test_segments_cross(self):
+        self.assertTrue(starleaf._segments_cross((0, 0), (10, 10), (0, 10), (10, 0)))
+        self.assertFalse(starleaf._segments_cross((0, 0), (10, 0), (0, 5), (10, 5)))
+
     def test_output_parses_as_xml(self):
         import xml.etree.ElementTree as ET
 

@@ -29,3 +29,25 @@
 
 - Test a spring/summer night and another latitude; refine label placement and highlights.
 - Add a few more docs/screenshots; then prepare `v0.1.0`.
+
+## Session 02 — 2026-12-19 (late evening)
+
+**Goal:** polish the first handout before calling it v0.1: fix crowded-night labels and verify the generator on a summer night too.
+
+**Done**
+
+- Reworked star-label placement: 16 directions × 5 distance rings, lowest-cost choice, crossing-aware faint leader lines for crowded patches, and a compact single-line fallback for bright stars in very dense fields.
+- Regenerated the Shanghai winter samples (2026-12-19 21:00, dark + print) and added a summer sample (2026-06-21 21:00, dark).
+- Verified that every visible named star brighter than magnitude 2.0 is labelled on both sample nights.
+- Added two more stdlib tests (bright-label coverage on both sample nights; segment-crossing helper) → 10 tests total.
+- Updated the bilingual project README with the summer sample and new label notes.
+
+**Known rough edges**
+
+- A few fainter stars around magnitude 2–2.7 are still left unlabelled in very dense patches near the horizon (acceptable for now; they remain plotted as dots).
+- Only Shanghai has been visually checked so far; a different latitude/hemisphere check is still pending.
+
+**Next sessions**
+
+- Try a southern-hemisphere or higher-latitude sample, check visibility adapts properly.
+- Add LICENSE + package metadata and tag `v0.1.0`.

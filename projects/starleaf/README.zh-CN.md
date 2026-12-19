@@ -17,10 +17,12 @@ python starleaf.py --date 2026-12-19 --time 21:00 --lat 31.23 --lon 121.47 --tz 
 
 用浏览器打开 `sky.svg` 查看，或按 A4 打印成 PDF。两种主题：`dark`（屏幕/夜间）与 `print`（浅色省墨纸面）。全部参数见 `python starleaf.py --help`。
 
-首批样张（上海，2026-12-19 21:00，UTC+8）：
+首批样张（上海，21:00 UTC+8）：
 
-- [深色预览](examples/starleaf-2026-12-19-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-shanghai-dark.svg)
-- [浅色预览](examples/starleaf-2026-12-19-shanghai-print.png) · [浅色 SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+- 冬季 — 2026-12-19：[深色预览](examples/starleaf-2026-12-19-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [浅色预览](examples/starleaf-2026-12-19-shanghai-print.png) · [浅色 SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+- 夏季 — 2026-06-21：[深色预览](examples/starleaf-2026-06-21-shanghai-dark.png) · [深色 SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
+
+标签会做碰撞避让，在拥挤天区用淡淡的引导线连回星点；两张样张中所有可见且亮于 2.0 等的有名字亮星都有标注。
 
 ## 想解决什么问题
 
@@ -83,8 +85,8 @@ Starleaf 想做的是这个小小的缺口：**一条命令，一张纸，打印
 ## 路线
 
 - **M1 — 调研与立项（2026-12-19，已完成）：** 调研现有工具，定下细分定位与第一版边界，搭好项目目录。
-- **M2 — 核心生成器（2026-12-19，原型已完成）：** 单文件 `starleaf.py`（22 个星座、约 100 颗亮星）、A4 排版、深浅两套主题、“今晚看什么”栏、月相、命令行、SVG/PNG 样张、8 个标准库测试。
-- **M3 — 讲义打磨：** 拥挤夜空下的标签避让再调一轮、补更多日期/地点样张、测试、截图、文档。
+- **M2 — 核心生成器（2026-12-19，原型已完成）：** 单文件 `starleaf.py`（22 个星座、约 100 颗亮星）、A4 排版、深浅两套主题、“今晚看什么”栏、月相、命令行、SVG/PNG 样张、10 个标准库测试。
+- **M3 — 讲义打磨（进行中）：** 碰撞避让标签与引导线；冬季 + 夏季样张；亮星标注测试。
 - **M4 — v0.1.0 发布：** README 用法、示例星笺、GitHub Release。
 - **以后（不承诺）：** 城市预设、更多星座、南天数据、调用系统工具导出 PNG、A5 双面卡片。
 
