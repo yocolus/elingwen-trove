@@ -1,5 +1,12 @@
 # Starleaf changelog
 
+## v0.3.0 — 2026-12-20
+
+- Expand the catalog across both hemispheres: add 9 southern constellations (Crux, Centaurus, Carina, Vela, Pavo, Grus, Phoenix, Triangulum Australe, Eridanus) and 41 bright stars — 31 constellations and 148 stars in total.
+- Add a Sydney winter sample (2026-06-21, Crux and Centaurus high) and refresh every existing example.
+- Make star-label placement dot-safe: labels avoid star dots as well as other labels, using longer faint leader lines in crowded fields; a few stars within 3° of the horizon may be left unlabelled.
+- Expand the stdlib test suite to 23 tests (catalog integrity, southern landmarks, Sydney summer/winter label coverage).
+
 ## v0.2.0 — 2026-12-19
 
 - Add 12 public city-centre presets via `--city` and `--list-cities`.

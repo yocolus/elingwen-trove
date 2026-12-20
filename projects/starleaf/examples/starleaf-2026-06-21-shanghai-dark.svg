@@ -762,6 +762,7 @@
 <polyline points="388.5,435.4 427.7,422.8 474.3,390.8" fill="none" stroke="#9db4f2" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="388.5,435.4 365.9,411.7" fill="none" stroke="#9db4f2" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="553.6,524.3 513.8,549.1 470.3,510.8 433.1,558.3 416.2,554.0" fill="none" stroke="#9db4f2" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="663.5,996.9 603.0,1017.7 593.4,991.5 555.3,970.6 587.3,945.5" fill="none" stroke="#9db4f2" stroke-opacity="0.48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="524.5" cy="417.1" r="9.6" fill="#fff4dd" opacity="0.13"/>
 <circle cx="524.5" cy="417.1" r="4.8" fill="#fff4dd" opacity="0.95"/>
 <circle cx="529.4" cy="486.0" r="9.1" fill="#ffd6a0" opacity="0.13"/>
@@ -906,6 +907,16 @@
 <circle cx="553.6" cy="524.3" r="2.2" fill="#e8f0ff" opacity="0.85"/>
 <circle cx="513.8" cy="549.1" r="4.4" fill="#ffd9a8" opacity="0.13"/>
 <circle cx="513.8" cy="549.1" r="2.2" fill="#ffd9a8" opacity="0.85"/>
+<circle cx="587.3" cy="945.5" r="9.2" fill="#ffd49a" opacity="0.13"/>
+<circle cx="587.3" cy="945.5" r="4.6" fill="#ffd49a" opacity="0.95"/>
+<circle cx="663.5" cy="996.9" r="8.5" fill="#e6efff" opacity="0.13"/>
+<circle cx="663.5" cy="996.9" r="4.2" fill="#e6efff" opacity="0.95"/>
+<circle cx="603.0" cy="1017.7" r="8.0" fill="#cfe0ff" opacity="0.13"/>
+<circle cx="603.0" cy="1017.7" r="4.0" fill="#cfe0ff" opacity="0.95"/>
+<circle cx="555.3" cy="970.6" r="7.8" fill="#cfe0ff" opacity="0.13"/>
+<circle cx="555.3" cy="970.6" r="3.9" fill="#cfe0ff" opacity="0.95"/>
+<circle cx="593.4" cy="991.5" r="6.7" fill="#cfe0ff" opacity="0.13"/>
+<circle cx="593.4" cy="991.5" r="3.3" fill="#cfe0ff" opacity="0.85"/>
 <text x="461.7" y="460.2" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="17" fill="#d8c394" font-weight="400" letter-spacing="1" fill-opacity="0.95">小熊座</text>
 <text x="461.7" y="476.2" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="10" fill="#d8c394" font-weight="400" letter-spacing="0.5" fill-opacity="0.72">Ursa Minor</text>
 <text x="305.0" y="563.1" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="17" fill="#d8c394" font-weight="400" letter-spacing="1" fill-opacity="0.95">天鹅座</text>
@@ -932,6 +943,8 @@
 <text x="414.1" y="402.2" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="10" fill="#d8c394" font-weight="400" letter-spacing="0.5" fill-opacity="0.72">Cepheus</text>
 <text x="477.4" y="538.3" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="17" fill="#d8c394" font-weight="400" letter-spacing="1" fill-opacity="0.95">天龙座</text>
 <text x="477.4" y="554.3" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="10" fill="#d8c394" font-weight="400" letter-spacing="0.5" fill-opacity="0.72">Draco</text>
+<text x="539.3" y="933.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="17" fill="#d8c394" font-weight="400" letter-spacing="1" fill-opacity="0.95">半人马座</text>
+<text x="539.3" y="949.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="10" fill="#d8c394" font-weight="400" letter-spacing="0.5" fill-opacity="0.72">Centaurus</text>
 <text x="573.7" y="756.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="22" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">大角</text>
 <text x="573.7" y="770.6" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="11" fill="#aebbe6" font-weight="400">Arcturus</text>
 <line x1="361.0" y1="588.0" x2="394.1" y2="588.0" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
@@ -954,17 +967,21 @@
 <text x="636.1" y="479.1" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="19" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天枢</text>
 <text x="326.5" y="950.2" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="19" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">箕宿三</text>
 <text x="578.0" y="612.4" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="19" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">摇光</text>
-<line x1="369.2" y1="969.3" x2="369.2" y2="922.4" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
-<text x="369.2" y="917.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="19" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">尾宿五</text>
+<line x1="369.2" y1="969.3" x2="466.1" y2="984.9" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="498.6" y="1003.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="19" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">尾宿五</text>
 <text x="524.5" y="402.9" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">勾陈一</text>
 <line x1="269.8" y1="876.7" x2="307.7" y2="876.7" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
 <text x="335.7" y="882.3" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">斗宿四</text>
+<line x1="587.3" y1="945.5" x2="587.3" y2="959.9" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="606.5" y="975.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">库楼三</text>
 <line x1="529.4" y1="486.0" x2="529.4" y2="471.8" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
 <text x="548.7" y="467.4" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">北极二</text>
 <text x="371.4" y="745.8" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">候</text>
 <text x="831.5" y="623.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">轩辕十二</text>
 <text x="721.0" y="720.7" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">五帝座一</text>
 <text x="433.3" y="350.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">策</text>
+<line x1="663.5" y1="996.9" x2="663.5" y2="983.0" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="682.6" y="978.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">库楼七</text>
 <text x="338.4" y="522.2" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天津一</text>
 <text x="559.3" y="570.4" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">开阳</text>
 <text x="402.1" y="542.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天棓四</text>
@@ -972,20 +989,29 @@
 <text x="482.2" y="343.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">王良四</text>
 <line x1="401.6" y1="343.8" x2="370.9" y2="364.0" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
 <text x="342.9" y="379.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">王良一</text>
-<line x1="411.2" y1="933.8" x2="455.2" y2="906.9" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
-<text x="483.2" y="902.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">尾宿二</text>
-<line x1="462.9" y1="887.6" x2="462.9" y2="867.2" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
-<text x="487.5" y="862.8" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">房宿三</text>
+<line x1="411.2" y1="933.8" x2="411.2" y2="920.2" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="392.2" y="915.8" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">尾宿二</text>
+<text x="569.0" y="1016.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">南门一</text>
+<text x="496.9" y="886.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">房宿三</text>
+<line x1="555.3" y1="970.6" x2="663.1" y2="951.8" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="691.1" y="947.4" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">库楼二</text>
 <text x="666.3" y="533.6" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天璇</text>
 <text x="577.3" y="694.7" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">梗河一</text>
-<line x1="639.0" y1="539.5" x2="690.1" y2="548.6" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
-<text x="710.1" y="564.2" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天玑</text>
+<line x1="639.0" y1="539.5" x2="639.0" y2="590.9" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="639.0" y="606.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天玑</text>
 <text x="388.5" y="459.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天钩五</text>
 <text x="269.1" y="514.9" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天津九</text>
+<line x1="593.4" y1="991.5" x2="634.4" y2="917.1" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="662.4" y="912.7" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">库楼一</text>
 <text x="709.7" y="666.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">西上相</text>
-<text x="264.3" y="880.9" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">斗宿六</text>
-<line x1="457.0" y1="875.4" x2="457.0" y2="836.4" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
-<text x="457.0" y="832.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">房宿四</text>
+<line x1="264.3" y1="893.5" x2="264.3" y2="812.5" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="264.3" y="808.1" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">斗宿六</text>
+<line x1="457.0" y1="875.4" x2="459.2" y2="848.7" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="487.2" y="844.3" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">房宿四</text>
+<line x1="450.1" y1="313.3" x2="467.2" y2="357.9" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="495.2" y="373.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">阁道三</text>
+<line x1="594.7" y1="713.6" x2="526.2" y2="746.3" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
+<text x="490.2" y="761.9" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="16" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">右摄提一</text>
 </g>
 <text x="525.0" y="258.0" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="28" fill="#f6ebd1" font-weight="600" letter-spacing="1">北</text>
 <text x="525.0" y="278.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="13" fill="#aebbe6" font-weight="400" letter-spacing="2" fill-opacity="0.85">N</text>

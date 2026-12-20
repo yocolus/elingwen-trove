@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**Status:** v0.2.0 — city presets & DST-aware timezones (2026-12-19)
+**Status:** v0.3.0 — southern-sky expansion (2026-12-20)
 
 Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
 
@@ -37,11 +37,14 @@ Samples (all at 21:00 local time):
 
 - Shanghai winter — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
 - Shanghai summer — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
-- Sydney (southern hemisphere) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
+- Sydney summer (southern hemisphere) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
+- Sydney winter (Crux and Centaurus high) — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-sydney-dark.png) · [dark SVG](examples/starleaf-2026-06-21-sydney-dark.svg)
 - Tokyo — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-tokyo-dark.png) · [dark SVG](examples/starleaf-2026-12-19-tokyo-dark.svg)
 - Reykjavík (high latitude) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-reykjavik-dark.png) · [dark SVG](examples/starleaf-2026-12-19-reykjavik-dark.svg)
 
-Labels use collision-aware placement with faint leader lines when a star sits in a crowded patch; all visible named stars brighter than magnitude 2.0 are labelled on the two Shanghai sample nights (and brighter than 1.9 on the Sydney sample).
+The catalog now covers **31 constellations and 148 bright stars** across both hemispheres (v0.3.0 adds Crux, Centaurus, Carina, Vela, Pavo, Grus, Phoenix, Triangulum Australe, and Eridanus). Positions and magnitudes are approximate J2000 values; southern Chinese star names follow traditional Chinese star-name references.
+
+Labels use collision-aware placement: labels avoid other labels *and* star dots, using faint leader lines when a star sits in a crowded patch. All visible named stars brighter than magnitude 2.0 are labelled on the two Shanghai sample nights (and brighter than 1.9 above 3° altitude on both Sydney samples); a few stars within 3° of the horizon may be left unlabelled.
 
 ## The problem
 
@@ -75,7 +78,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 **Out of scope for V1**
 
 - Planets, deep-sky objects, comets, satellites, eclipses, meteor-shower forecasting.
-- All 88 constellations or a full star catalog; V1 ships a curated bright-star set (northern sky focus).
+- All 88 constellations or a full star catalog; the curated set covers 31 constellations and 148 bright stars, now spanning both hemispheres (it was northern-biased in v0.1).
 - Interactive GUI, website, mobile app, server, or installation wizard.
 - High-precision ephemerides or third-party astronomy dependencies.
 
@@ -109,7 +112,8 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - **M4 — v0.1.0 release (2026-12-19, done):** `--version`, MIT license, README usage and example sheets, GitHub tag.
 - **M5 — v0.1.1 installable package (2026-12-19, done):** `pyproject.toml`, `starleaf` console entry point, fresh-venv `pip install .` check, 14 stdlib tests, GitHub tag.
 - **M6 — v0.2.0 city presets (2026-12-19, done):** 12 public city-centre presets, `--city`, `--list-cities`, built-in standard-library DST rules, Tokyo + Reykjavík samples, 19 stdlib tests, GitHub tag.
-- **Later (not promised):** city presets, more constellations, southern-sky data, optional PNG export via system tools, printable double-sided A5 card.
+- **M7 — v0.3.0 southern-sky expansion (2026-12-20, done):** 9 southern constellations and 41 bright stars added (31 constellations, 148 stars total); dot-safe labels with longer leader lines; refreshed all samples and added a Sydney winter sample; 23 stdlib tests, GitHub tag.
+- **Later (not promised):** more constellations, optional PNG export via system tools, printable double-sided A5 card, the next Trove project.
 
 ## Research sources
 

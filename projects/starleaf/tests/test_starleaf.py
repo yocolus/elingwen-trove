@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.2.0")
+        self.assertEqual(starleaf.__version__, "0.3.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -163,12 +163,17 @@ class SvgTests(unittest.TestCase):
         self.assertGreaterEqual(len(highlights), 3)
         dt = datetime.strptime("2026-12-19 21:00", "%Y-%m-%d %H:%M")
         lst, _ = starleaf.lst_hours(dt, 151.21, 11.0)
+        # Very low stars (<3°) sit in the crowded horizon rim and may drop labels.
         missing = [
             s[1] for s in starleaf.STARS
-            if starleaf.alt_az(s[3], s[4], -33.87, lst)[0] >= 1
+            if starleaf.alt_az(s[3], s[4], -33.87, lst)[0] >= 3.0
             and s[1] and s[5] <= 1.9 and s[1] not in svg
         ]
         self.assertEqual(missing, [], f"Sydney: missing bright labels {missing}")
+        # Southern-sky landmarks should be present in both lines and labels.
+        for text in ("船底座", "孔雀座", "天鹤座", "凤凰座",
+                     "波江座", "南三角座", "老人", "水委一", "孔雀十一"):
+            self.assertIn(text, svg)
 
     def test_segments_cross(self):
         self.assertTrue(starleaf._segments_cross((0, 0), (10, 10), (0, 10), (10, 0)))
@@ -180,6 +185,62 @@ class SvgTests(unittest.TestCase):
         svg, _, _ = starleaf.make_svg(self._args("dark"))
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
+
+
+class SouthernCatalogTests(unittest.TestCase):
+    def test_catalog_integrity(self):
+        self.assertEqual(len(starleaf.CONSTELLATIONS), 31)
+        self.assertGreaterEqual(len(starleaf.STARS), 140)
+        keys = [s[0] for s in starleaf.STARS]
+        self.assertEqual(len(keys), len(set(keys)))
+        for key, cn, en, ra, dec, mag, color in starleaf.STARS:
+            self.assertTrue(0.0 <= ra < 24.0, key)
+            self.assertTrue(-90.0 <= dec <= 90.0, key)
+            self.assertTrue(-2.0 < mag < 5.0, key)
+            self.assertTrue(color.startswith("#") and len(color) == 7, key)
+        for cn, en, chains in starleaf.CONSTELLATIONS:
+            self.assertTrue(cn and en)
+            for chain in chains:
+                for key in chain:
+                    self.assertIn(key, starleaf.STAR_BY_KEY, f"{en}: missing {key}")
+
+    def test_new_southern_constellations(self):
+        by_name = {en: cn for cn, en, _ in starleaf.CONSTELLATIONS}
+        for en in ("Crux", "Centaurus", "Carina", "Vela", "Pavo", "Grus",
+                   "Phoenix", "Triangulum Australe", "Eridanus"):
+            self.assertIn(en, by_name)
+        expected = {
+            "Acrux": ("十字架二", -63.099), "Mimosa": ("十字架三", -59.689),
+            "Gacrux": ("十字架一", -57.113), "RigilKentaurus": ("南门二", -60.835),
+            "Hadar": ("马腹一", -60.373), "Canopus": ("老人", -52.696),
+            "Miaplacidus": ("南船五", -69.717), "Peacock": ("孔雀十一", -56.735),
+            "Alnair": ("鹤一", -46.961), "Achernar": ("水委一", -57.237),
+            "Acamar": ("天园六", -40.305), "Atria": ("三角形三", -69.028),
+        }
+        for key, (cn, dec) in expected.items():
+            s = starleaf.STAR_BY_KEY[key]
+            self.assertEqual(s[1], cn)
+            self.assertAlmostEqual(s[4], dec, places=2)
+            self.assertLess(s[4], -30.0)
+
+    def test_sydney_winter_crux_and_centaurus(self):
+        args = Namespace(
+            date="2026-06-21", time="21:00", lat=-33.87, lon=151.21, tz=10.0,
+            place="悉尼 Sydney", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        for text in ("南十字座", "半人马座", "十字架二", "十字架三",
+                     "十字架一", "南门二", "马腹一", "老人", "水委一"):
+            self.assertIn(text, svg)
+
+    def test_sydney_highlights_include_southern_figures(self):
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=-33.87, lon=151.21, tz=11.0,
+            place="悉尼 Sydney", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        _, highlights, _ = starleaf.make_svg(args)
+        names = [h[1] for h in highlights]
+        self.assertTrue(any(n in names for n in ("凤凰座", "波江座", "天鹤座", "孔雀座")), names)
 
 
 if __name__ == "__main__":

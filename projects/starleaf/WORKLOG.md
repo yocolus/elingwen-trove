@@ -113,3 +113,26 @@
 **Next sessions**
 
 - Maybe add a compact planisphere-style `print` twin for winter handouts, or expand the southern-sky star/constellation set — or start the next Trove project.
+
+## Session 06 — 2026-12-20 (southern-sky expansion)
+
+**Goal:** address the last known content gap in Starleaf — the star/constellation set was northern-biased, so southern-hemisphere sheets such as Sydney showed mostly Orion and Fomalhaut with a sparse southern sky.
+
+**Done**
+
+- Added 9 southern constellations and 41 bright stars (J2000 approximate positions, magnitudes, colors, Chinese and English names): Crux, Centaurus, Carina, Vela, Pavo, Grus, Phoenix, Triangulum Australe, and Eridanus. Catalog is now **31 constellations / 148 bright stars**.
+- Included southern landmarks: Acrux, Mimosa, Gacrux, Rigil Kentaurus, Hadar, Canopus, Miaplacidus, Avior, Aspidiske, Regor, Peacock, Alnair, Achernar, Acamar, Atria, and more.
+- Reworked star-label placement to be dot-safe: labels no longer fall back to sitting on top of star dots; crowded patches use longer faint leader lines (up to 5× the base offset) and keep the whole label box inside the sky disc. Labels within 3° of the horizon may be omitted when the rim is crowded.
+- Regenerated all 6 existing sample sheets and added a Sydney winter sample (`2026-06-21 21:00`, UTC+10) where Crux and Centaurus sit high; Sydney summer (`2026-12-19`) now shows Canopus, Achernar, Phoenix, Grus, Pavo, Triangulum Australe, Carina and Vela along the southern sky.
+- Added 4 stdlib tests (catalog integrity; new southern constellations and named stars; Sydney winter Crux/Centaurus labels; Sydney highlights including southern figures) → **23 tests passing**.
+- Bumped version to `0.3.0`, updated bilingual project and root READMEs, and added this changelog entry.
+
+**Known rough edges**
+
+- The catalog is still a curated bright-star set, not all 88 constellations or a full catalog.
+- Stars within 3° of the horizon may be unlabelled when the crowded rim leaves no clean space.
+- Optional PNG export still relies on a browser/screenshot step for the repository samples.
+
+**Next sessions**
+
+- Consider a printable A5 double-sided card or a planisphere-style print layout; maybe start the next Trove project.

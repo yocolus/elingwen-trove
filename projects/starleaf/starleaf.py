@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -152,6 +152,58 @@ STARS = [
     ("Aldhibah", "天棓二", "Aldhibah", 17.146, 65.714, 3.17, "#e6efff"),
     ("Thuban", "右枢", "Thuban", 14.073, 64.376, 3.65, "#e8f0ff"),
     ("Edasich", "左枢", "Edasich", 15.415, 58.966, 3.29, "#ffd9a8"),
+    # SOUTHERN SKY — Crux, Centaurus, Carina, Vela, Pavo, Grus, Phoenix,
+    # Triangulum Australe, Eridanus (J2000; approx. 3 decimal places)
+    # Crux
+    ("Acrux", "十字架二", "Acrux", 12.443, -63.099, 0.77, "#cfe0ff"),
+    ("Mimosa", "十字架三", "Mimosa", 12.795, -59.689, 1.25, "#cfe0ff"),
+    ("Gacrux", "十字架一", "Gacrux", 12.519, -57.113, 1.63, "#ffb680"),
+    ("Imai", "十字架四", "Imai", 12.252, -58.749, 2.79, "#cfe0ff"),
+    # Centaurus
+    ("RigilKentaurus", "南门二", "Rigil Kentaurus", 14.661, -60.835, -0.01, "#fff3d6"),
+    ("Hadar", "马腹一", "Hadar", 14.064, -60.373, 0.61, "#cfe0ff"),
+    ("Menkent", "库楼三", "Menkent", 14.111, -36.370, 2.06, "#ffd49a"),
+    ("Muhlifain", "库楼七", "Muhlifain", 12.692, -48.960, 2.20, "#e6efff"),
+    ("EpsCen", "南门一", "ε Cen", 13.665, -53.466, 2.29, "#cfe0ff"),
+    ("EtaCen", "库楼二", "η Cen", 14.592, -42.158, 2.33, "#cfe0ff"),
+    ("ZetaCen", "库楼一", "ζ Cen", 13.926, -47.288, 2.55, "#cfe0ff"),
+    # Carina
+    ("Canopus", "老人", "Canopus", 6.399, -52.696, -0.72, "#fff3dc"),
+    ("Miaplacidus", "南船五", "Miaplacidus", 9.220, -69.717, 1.67, "#e6efff"),
+    ("Avior", "海石一", "Avior", 8.375, -59.510, 1.86, "#ffd6a0"),
+    ("Aspidiske", "海石二", "Aspidiske", 9.285, -59.275, 2.23, "#fff3dc"),
+    ("ThetaCar", "南船三", "θ Car", 10.716, -64.394, 2.74, "#cfe0ff"),
+    # Vela
+    ("Regor", "天社一", "Regor", 8.159, -47.336, 1.83, "#cfe0ff"),
+    ("DeltaVel", "天社三", "δ Vel", 8.745, -54.709, 1.96, "#e6efff"),
+    ("KappaVel", "天社五", "κ Vel", 9.368, -55.011, 2.47, "#cfe0ff"),
+    ("LambdaVel", "", "λ Vel", 9.133, -43.433, 2.21, "#ffd49a"),
+    ("MuVel", "", "μ Vel", 10.780, -49.420, 2.69, "#ffd6a0"),
+    # Pavo
+    ("Peacock", "孔雀十一", "Peacock", 20.427, -56.735, 1.94, "#cfe0ff"),
+    ("EtaPav", "孔雀一", "η Pav", 17.762, -64.724, 3.61, "#ffd49a"),
+    ("DeltaPav", "孔雀六", "δ Pav", 20.145, -66.179, 3.55, "#fff3d6"),
+    ("BetaPav", "", "β Pav", 20.749, -66.203, 3.42, "#e8f0ff"),
+    # Grus
+    ("Alnair", "鹤一", "Alnair", 22.137, -46.961, 1.73, "#cfe0ff"),
+    ("BetaGru", "鹤二", "Tiaki", 22.710, -46.885, 2.07, "#ff9f6b"),
+    ("GammaGru", "败臼一", "Al Dhanab", 21.899, -37.365, 3.00, "#e6efff"),
+    ("DeltaGru", "", "δ Gru", 22.488, -43.496, 3.97, "#ffd49a"),
+    # Phoenix
+    ("Ankaa", "火鸟六", "Ankaa", 0.438, -42.305, 2.40, "#ffd49a"),
+    ("BetaPhe", "火鸟九", "β Phe", 1.101, -46.719, 3.32, "#ffd6a0"),
+    ("GammaPhe", "火鸟十", "γ Phe", 1.473, -43.318, 3.41, "#ffd49a"),
+    ("EpsPhe", "火鸟四", "ε Phe", 0.157, -45.747, 3.88, "#ffd49a"),
+    # Triangulum Australe
+    ("Atria", "三角形三", "Atria", 16.811, -69.028, 1.91, "#ffd49a"),
+    ("BetaTrA", "三角形二", "β TrA", 15.919, -63.430, 2.83, "#fff3d6"),
+    ("GammaTrA", "三角形一", "γ TrA", 15.315, -68.679, 2.87, "#e6efff"),
+    # Eridanus
+    ("Achernar", "水委一", "Achernar", 1.629, -57.237, 0.45, "#bcd2ff"),
+    ("Cursa", "玉井三", "Cursa", 5.131, -5.086, 2.79, "#e6efff"),
+    ("Acamar", "天园六", "Acamar", 2.971, -40.305, 2.88, "#e8f0ff"),
+    ("Zaurak", "天苑一", "Zaurak", 3.967, -13.508, 2.97, "#ffb680"),
+    ("Rana", "天苑三", "Rana", 3.721, -9.765, 3.52, "#ffd6a0"),
 ]
 
 STAR_BY_KEY = {s[0]: s for s in STARS}
@@ -180,6 +232,16 @@ CONSTELLATIONS = [
     ("武仙座", "Hercules", [["ZetaHer", "PiHer", "EtaHer"], ["ZetaHer", "Kornephoros"]]),
     ("仙王座", "Cepheus", [["Alderamin", "Alfirk", "Errai"], ["Alderamin", "ZetaCep"]]),
     ("天龙座", "Draco", [["Thuban", "Edasich", "Aldhibah", "Rastaban", "Eltanin"]]),
+    # Southern-sky expansion
+    ("南十字座", "Crux", [["Gacrux", "Acrux"], ["Imai", "Mimosa"]]),
+    ("半人马座", "Centaurus", [["Muhlifain", "EpsCen", "ZetaCen", "EtaCen", "Menkent"], ["RigilKentaurus", "Hadar", "EpsCen"]]),
+    ("船底座", "Carina", [["Canopus", "Avior", "Aspidiske"], ["Avior", "Miaplacidus", "ThetaCar", "Aspidiske"]]),
+    ("船帆座", "Vela", [["Regor", "DeltaVel", "KappaVel"], ["DeltaVel", "LambdaVel"], ["KappaVel", "MuVel"]]),
+    ("孔雀座", "Pavo", [["EtaPav", "DeltaPav", "Peacock"], ["DeltaPav", "BetaPav"]]),
+    ("天鹤座", "Grus", [["GammaGru", "DeltaGru", "Alnair", "BetaGru"]]),
+    ("凤凰座", "Phoenix", [["EpsPhe", "Ankaa", "BetaPhe", "GammaPhe"]]),
+    ("南三角座", "Triangulum Australe", [["Atria", "BetaTrA", "GammaTrA", "Atria"]]),
+    ("波江座", "Eridanus", [["Achernar", "Acamar", "Zaurak", "Rana", "Cursa"]]),
 ]
 
 THEMES = {
@@ -683,13 +745,16 @@ def make_svg(args):
                 for scale in scales
                 for ux, uy in directions
             ]
-            for avoid_dots in (True, False):
+            for avoid_dots in (True,):
                 options = []
                 for ox, oy in candidates:
                     tx, ty = x + ox, y + oy
-                    if math.hypot(tx - cx, ty - cy) > R - 30:
-                        continue
                     box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                    # Keep the whole label box inside the sky disc, so labels for
+                    # low-altitude stars can sit closer to the limb without clipping.
+                    if any(math.hypot(bx - cx, by - cy) > R - 4
+                           for bx in (box[0], box[2]) for by in (box[1], box[3])):
+                        continue
                     if avoid_dots and hits_dot(box, 1.0):
                         continue
                     if any(LabelPlacer._overlap(box, other) for other in placer.boxes):
@@ -722,10 +787,10 @@ def make_svg(args):
 
         fs_main = 22 if mag < 1.2 else (19 if mag < 1.9 else 16)
         show_en_main = bool(en) and mag <= 1.75
-        box = attempt(fs_main, show_en_main, (1.0, 1.35, 1.75, 2.2, 2.7))
+        box = attempt(fs_main, show_en_main, (1.0, 1.35, 1.75, 2.2, 2.7, 3.3, 4.0, 5.0))
         if box is None and mag <= 2.0:
             # Dense patch fallback: smaller single-line Chinese label.
-            box = attempt(15, False, (1.0, 1.35, 1.75, 2.2, 2.7))
+            box = attempt(15, False, (1.0, 1.35, 1.75, 2.2, 2.7, 3.3, 4.0, 5.0))
         return box
 
     sorted_visible = sorted(visible, key=lambda item: item[0][5])
