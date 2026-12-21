@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.3.0")
+        self.assertEqual(starleaf.__version__, "0.4.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -241,6 +241,57 @@ class SouthernCatalogTests(unittest.TestCase):
         _, highlights, _ = starleaf.make_svg(args)
         names = [h[1] for h in highlights]
         self.assertTrue(any(n in names for n in ("凤凰座", "波江座", "天鹤座", "孔雀座")), names)
+
+
+class DeepSkyTests(unittest.TestCase):
+    def test_catalog_integrity(self):
+        self.assertEqual(len(starleaf.DEEP_SKY), 14)
+        codes = [obj[0] for obj in starleaf.DEEP_SKY]
+        self.assertEqual(len(codes), len(set(codes)))
+        for code, cn, en, kind, ra, dec, mag in starleaf.DEEP_SKY:
+            self.assertTrue(code and cn and en)
+            self.assertIn(kind, starleaf.DEEP_SKY_KINDS)
+            self.assertTrue(0.0 <= ra < 24.0, code)
+            self.assertTrue(-90.0 <= dec <= 90.0, code)
+            self.assertTrue(-2.0 < mag < 12.0, code)
+
+    def test_visibility_depends_on_location(self):
+        dt = datetime(2026, 12, 19, 21, 0)
+        lst_sh, _ = starleaf.lst_hours(dt, 121.47, 8.0)
+        lst_sy, _ = starleaf.lst_hours(dt, 151.21, 11.0)
+        sh = {obj[0] for obj, _, _ in starleaf.visible_deep_sky(31.23, lst_sh)}
+        sy = {obj[0] for obj, _, _ in starleaf.visible_deep_sky(-33.87, lst_sy)}
+        self.assertIn("M42", sh)
+        self.assertIn("M45", sh)
+        self.assertNotIn("47Tuc", sh)  # far-southern object never rises in Shanghai
+        self.assertIn("47Tuc", sy)
+        self.assertIn("LMC", sy)
+
+    def test_svg_has_markers_and_legend(self):
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        self.assertIn('data-dso="M42"', svg)
+        self.assertIn('data-dso="M45"', svg)
+        self.assertNotIn('data-dso="47Tuc"', svg)
+        self.assertIn("深空彩蛋 Deep-sky", svg)
+        self.assertIn("M45 昴星团", svg)
+        self.assertIn("M33 三角座星系", svg)
+        self.assertIn("#e3a8c5", svg)  # deep-sky accent in dark theme
+
+    def test_southern_sample_includes_southern_deep_sky(self):
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=-33.87, lon=151.21, tz=11.0,
+            place="悉尼 Sydney", title="今晚的星空", theme="print", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        self.assertIn('data-dso="47Tuc"', svg)
+        self.assertIn('data-dso="LMC"', svg)
+        self.assertIn("47Tuc 杜鹃座47", svg)
+        self.assertIn("LMC 大麦哲伦云", svg)
+        self.assertIn("#7a3f62", svg)  # print theme deep-sky ink
 
 
 if __name__ == "__main__":

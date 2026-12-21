@@ -136,3 +136,26 @@
 **Next sessions**
 
 - Consider a printable A5 double-sided card or a planisphere-style print layout; maybe start the next Trove project.
+
+## Session 07 — 2026-12-21
+
+**Goal:** add a small, useful layer of deep-sky landmarks so the leaflet points beyond stars and constellations.
+
+**Done**
+
+- Added 14 curated deep-sky landmarks (galaxies, nebulae, clusters) with approximate J2000 positions and bilingual names: M31, M33, Double Cluster, M45, M42, M44, M81, M83, M13, M7, M8, M57, 47 Tucanae, and the Large Magellanic Cloud.
+- Added `visible_deep_sky(lat, lst, min_alt=10)`; only objects above 10° are drawn, with galaxy/nebula/cluster symbols in a new rose accent for both themes.
+- Added short code labels with collision avoidance, a three-object “Deep-sky” legend under the chart, and a “Deep-sky landmarks” list in CLI output.
+- Refreshed all seven SVG/PNG sample sheets (same 1588×2246 previews) and checked Shanghai winter and Sydney summer visually.
+- Added 4 stdlib tests (catalog integrity, location-dependent visibility, dark-theme markers/legend, southern print-theme landmarks) → **27 tests passing**.
+- Bumped version to `0.4.0`, updated bilingual READMEs, root READMEs, changelog, and tagged/pushed.
+
+**Known rough edges**
+
+- Deep-sky positions are approximate and geared to visual/beginner use; magnitudes are mixed conventions for extended objects, so they are not used for ranking.
+- The legend names only the top three visible objects; other codes on the chart rely on the terminal list or outside knowledge.
+- When the lower rim is crowded, one or two deep-sky code labels can be left off the chart.
+
+**Next sessions**
+
+- A printable A5 double-sided card or planisphere-style layout; a small legend mapping codes to names; or begin the next Trove project.

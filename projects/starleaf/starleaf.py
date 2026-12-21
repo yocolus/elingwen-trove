@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -244,6 +244,26 @@ CONSTELLATIONS = [
     ("波江座", "Eridanus", [["Achernar", "Acamar", "Zaurak", "Rana", "Cursa"]]),
 ]
 
+# Curated deep-sky landmarks: (code, 中文名, English name, kind, RA hours, Dec deg, mag)
+# Approximate J2000 positions; a small set of famous eyeball/binocular targets.
+DEEP_SKY = [
+    ("M31", "仙女座大星系", "Andromeda Galaxy", "galaxy", 0.712, 41.269, 3.4),
+    ("M33", "三角座星系", "Triangulum Galaxy", "galaxy", 1.564, 30.660, 5.7),
+    ("双星团", "英仙座双星团", "Double Cluster", "cluster", 2.330, 57.140, 3.8),
+    ("M45", "昴星团", "Pleiades", "cluster", 3.791, 24.117, 1.6),
+    ("M42", "猎户座大星云", "Orion Nebula", "nebula", 5.588, -5.391, 4.0),
+    ("M44", "鬼星团", "Beehive Cluster", "cluster", 8.670, 19.670, 3.1),
+    ("M81", "波德星系", "Bode's Galaxy", "galaxy", 9.926, 69.065, 6.9),
+    ("M83", "南风车星系", "Southern Pinwheel", "galaxy", 13.617, -29.865, 7.5),
+    ("M13", "武仙座球状星团", "Hercules Cluster", "cluster", 16.695, 36.460, 5.8),
+    ("M7", "托勒密星团", "Ptolemy Cluster", "cluster", 17.897, -34.820, 3.3),
+    ("M8", "礁湖星云", "Lagoon Nebula", "nebula", 18.060, -24.383, 6.0),
+    ("M57", "环状星云", "Ring Nebula", "nebula", 18.893, 33.030, 8.8),
+    ("47Tuc", "杜鹃座47", "47 Tucanae", "cluster", 0.402, -72.081, 4.0),
+    ("LMC", "大麦哲伦云", "Large Magellanic Cloud", "galaxy", 5.392, -69.756, 0.9),
+]
+DEEP_SKY_KINDS = {"galaxy", "nebula", "cluster"}
+
 THEMES = {
     "dark": {
         "bg_top": "#050817", "bg_mid": "#0b1230", "bg_bottom": "#17224a",
@@ -252,7 +272,7 @@ THEMES = {
         "line": "#e8c98a", "grid": "#7f95d6", "constellation": "#9db4f2",
         "label": "#f6ebd1", "constellation_label": "#d8c394",
         "card": "#101a3e", "card_stroke": "#c8a96b", "star_print": None,
-        "glow": True,
+        "deep_sky": "#e3a8c5", "glow": True,
     },
     "print": {
         "bg_top": "#fbf7ee", "bg_mid": "#fbf7ee", "bg_bottom": "#f7f0e2",
@@ -261,7 +281,7 @@ THEMES = {
         "line": "#263855", "grid": "#95a7ca", "constellation": "#6f86b3",
         "label": "#17223c", "constellation_label": "#6b5b3e",
         "card": "#ffffff", "card_stroke": "#d8c7a8", "star_print": "#1e2b4a",
-        "glow": False,
+        "deep_sky": "#7a3f62", "glow": False,
     },
 }
 
@@ -392,6 +412,17 @@ def direction_name(az: float):
     names_en = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
     idx = int(((az % 360.0) + 22.5) // 45) % 8
     return names_cn[idx], names_en[idx]
+
+
+def visible_deep_sky(lat_deg: float, lst_h: float, min_alt: float = 10.0):
+    """Return visible deep-sky landmarks as (object tuple, alt, az), highest first."""
+    found = []
+    for obj in DEEP_SKY:
+        alt, az = alt_az(obj[4], obj[5], lat_deg, lst_h)
+        if alt >= min_alt:
+            found.append((obj, alt, az))
+    found.sort(key=lambda item: item[1], reverse=True)
+    return found
 
 
 def format_latitude(lat: float) -> str:
@@ -663,6 +694,27 @@ def make_svg(args):
         else:
             add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}" fill="{fill}"/>')
 
+    # Deep-sky landmarks: small constellation-like symbols, distinct from star dots.
+    visible_dso = []
+    for obj in DEEP_SKY:
+        alt_d, az_d = alt_az(obj[4], obj[5], lat, lst)
+        if alt_d >= 10.0:
+            dx, dy = project(alt_d, az_d, cx, cy, R)
+            visible_dso.append((obj, alt_d, az_d, dx, dy))
+    for obj, alt_d, az_d, dx, dy in visible_dso:
+        code, cn, en, kind, _, _, _ = obj
+        dcol = theme["deep_sky"]
+        add(f'<g class="dso" data-dso="{escape(code)}" opacity="0.92">')
+        if kind == "galaxy":
+            add(f'<ellipse cx="{dx:.1f}" cy="{dy:.1f}" rx="8.2" ry="4.1" transform="rotate(-28 {dx:.1f} {dy:.1f})" fill="none" stroke="{dcol}" stroke-width="1.5"/>')
+            add(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="1.2" fill="{dcol}"/>')
+        elif kind == "nebula":
+            add(f'<path d="M {dx:.1f} {dy-6.2:.1f} L {dx+6.2:.1f} {dy:.1f} L {dx:.1f} {dy+6.2:.1f} L {dx-6.2:.1f} {dy:.1f} Z" fill="{dcol}" fill-opacity="0.18" stroke="{dcol}" stroke-width="1.4"/>')
+        else:
+            add(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="6.4" fill="none" stroke="{dcol}" stroke-width="1.4" stroke-dasharray="2 2.4"/>')
+            add(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="1.4" fill="{dcol}"/>')
+        add('</g>')
+
     # Label placement order: constellation names first (they sit inside the pattern),
     # then bright-star labels, then fainter stars.
     placer = LabelPlacer()
@@ -801,6 +853,44 @@ def make_svg(args):
         if item[0][1] and item[0][5] > 1.75:
             draw_star_label(item)
 
+    # Short codes for deep-sky landmarks; names are spelled out in the legend below.
+    dso_icon_boxes = [(dx - 7, dy - 7, dx + 7, dy + 7)
+                      for _, _, _, dx, dy in visible_dso]
+    dso_dirs = [(1, 0), (-1, 0), (0, -1), (0, 1),
+                (0.7, -0.7), (-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)]
+    for obj, alt_d, az_d, dx, dy in sorted(visible_dso, key=lambda t: -t[1]):
+        code = obj[0]
+        fs = 11
+        w = len(code) * fs * 0.68 + 5
+        h = fs + 3
+        placed = False
+        for scale in (1.0, 1.65, 2.4):
+            for ux, uy in dso_dirs:
+                tx = dx + ux * (11 + w / 2) * scale
+                ty = dy + uy * (11 + h / 2) * scale
+                box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                if any(math.hypot(bx - cx, by - cy) > R - 4
+                       for bx in (box[0], box[2]) for by in (box[1], box[3])):
+                    continue
+                if any(LabelPlacer._overlap(box, other) for other in placer.boxes):
+                    continue
+                if any(LabelPlacer._overlap(box, d, 1.0) for d in dot_boxes):
+                    continue
+                if any(LabelPlacer._overlap(box, d, 0.0) for d in dso_icon_boxes):
+                    continue
+                placer.boxes.append(box)
+                if scale > 1.3:
+                    nx = min(max(dx, box[0]), box[2])
+                    ny = min(max(dy, box[1]), box[3])
+                    add(f'<line x1="{dx:.1f}" y1="{dy:.1f}" x2="{nx:.1f}" y2="{ny:.1f}" '
+                        f'stroke="{theme["deep_sky"]}" stroke-opacity="0.35" stroke-width="0.8"/>')
+                add(_text(tx, ty + fs * 0.35, code, fs, theme["deep_sky"],
+                          anchor="middle", spacing=0.4, opacity=0.95))
+                placed = True
+                break
+            if placed:
+                break
+
     add('</g>')
 
     # Cardinal directions (outside disc)
@@ -836,7 +926,14 @@ def make_svg(args):
     highlights = highlights[:6]
 
     # Lower panel
-    line_y = 1118
+    top_dso = sorted(visible_dso, key=lambda t: -t[1])[:3]
+    if top_dso:
+        dso_legend = "深空彩蛋 Deep-sky · " + " · ".join(
+            f"{obj[0]} {obj[1]}" for obj, _, _, _, _ in top_dso
+        )
+        add(_text(W - 95, 1109, dso_legend, 12.5, theme["deep_sky"],
+                  anchor="end", spacing=0.3, opacity=0.9))
+    line_y = 1128
     add(f'<line x1="95" y1="{line_y}" x2="{W-95}" y2="{line_y}" stroke="{theme["accent"]}" stroke-opacity="0.35" stroke-width="1"/>')
     add(_text(95, 1162, "今晚看什么", 25, theme["text"], family="serif", weight="600", anchor="start", spacing=2))
     add(_text(95 + 168, 1162, "TONIGHT'S HIGHLIGHTS", 14, theme["muted"], anchor="start", spacing=3, opacity=0.85))
@@ -912,9 +1009,17 @@ def main():
             dc, de = direction_name(mean_az)
             print(f"  {cn} {en}: {dc}/{de}, avg alt {mean_alt:.0f}°")
 
+    dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
+    lst, utc = lst_hours(dt, args.lon, args.tz)
+    dsos = visible_deep_sky(args.lat, lst, 10.0)
+    if dsos:
+        print("Deep-sky landmarks (above 10°):")
+        for obj, alt, az in dsos[:6]:
+            code, cn, en, kind, _, _, _ = obj
+            dc, de = direction_name(az)
+            print(f"  {code} {cn} {en}: {dc}/{de}, alt {alt:.0f}°")
+
     if args.table:
-        dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
-        lst, utc = lst_hours(dt, args.lon, args.tz)
         print(f"\nLST = {lst:.3f} h; UTC = {utc:%Y-%m-%d %H:%M}")
         vis = []
         for s in STARS:

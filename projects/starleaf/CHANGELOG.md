@@ -1,5 +1,12 @@
 # Starleaf changelog
 
+## v0.4.0 — 2026-12-21
+
+- Add 14 curated deep-sky landmarks (galaxies, nebulae, clusters) with distinct rose-coloured chart symbols and short codes; visible objects above 10° are shown, with the top three named in a small legend.
+- Print visible deep-sky landmarks in the CLI output alongside constellation highlights.
+- Refresh all seven SVG and PNG sample sheets.
+- Expand the stdlib test suite to 27 tests (catalog integrity, location-dependent visibility, SVG markers/legend, print theme).
+
 ## v0.3.0 — 2026-12-20
 
 - Expand the catalog across both hemispheres: add 9 southern constellations (Crux, Centaurus, Carina, Vela, Pavo, Grus, Phoenix, Triangulum Australe, Eridanus) and 41 bright stars — 31 constellations and 148 stars in total.
