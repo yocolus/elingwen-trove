@@ -10,7 +10,7 @@ Elingwen 是一个受托尔金精灵语启发的自造名：昆雅语里，*elen
 
 ## 现在有什么
 
-- [`projects/starleaf/`](projects/starleaf/README.zh-CN.md) — **Starleaf · 星笺**（v0.4.0）：零依赖、离线、可打印的单页中英双语今晚星空笺，覆盖南北天 31 个星座、14 个深空地标，支持城市预设与自动夏令时。[English](projects/starleaf/README.md) · [预览](projects/starleaf/examples/starleaf-2026-12-19-shanghai-dark.png)
+- [`projects/starleaf/`](projects/starleaf/README.zh-CN.md) — **Starleaf · 星笺**（v0.5.0）：零依赖、离线、可打印的单页中英双语今晚星空笺，覆盖南北天 31 个星座、14 个深空地标，星图上有月亮与当晚天文暗夜窗口，支持城市预设与自动夏令时。[English](projects/starleaf/README.md) · [预览](projects/starleaf/examples/starleaf-2026-12-19-shanghai-dark.png)
 
 以后的作品会一点点长出来。
 

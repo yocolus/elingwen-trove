@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.4.0")
+        self.assertEqual(starleaf.__version__, "0.5.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -292,6 +292,106 @@ class DeepSkyTests(unittest.TestCase):
         self.assertIn("47Tuc 杜鹃座47", svg)
         self.assertIn("LMC 大麦哲伦云", svg)
         self.assertIn("#7a3f62", svg)  # print theme deep-sky ink
+
+
+class MoonAndDarknessTests(unittest.TestCase):
+    def _args(self, **overrides):
+        base = dict(
+            date="2026-12-19", time="21:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        base.update(overrides)
+        return Namespace(**base)
+
+    def test_sun_position_at_solstices(self):
+        ra_val, dec_val = starleaf.sun_equatorial(datetime(2026, 12, 21, 12, 0))
+        self.assertAlmostEqual(ra_val, 18.0, delta=0.05)
+        self.assertAlmostEqual(dec_val, -23.44, delta=0.15)
+        ra_jun, dec_jun = starleaf.sun_equatorial(datetime(2026, 6, 21, 12, 0))
+        self.assertAlmostEqual(ra_jun, 6.0, delta=0.05)
+        self.assertAlmostEqual(dec_jun, 23.44, delta=0.15)
+
+    def test_moon_position_sample_and_full_moon(self):
+        ra, dec = starleaf.moon_equatorial(datetime(2026, 12, 19, 13, 0))
+        self.assertAlmostEqual(ra, 1.47, delta=0.15)
+        self.assertAlmostEqual(dec, 14.16, delta=0.5)
+        # Near full moon (2026-12-24) the Moon sits opposite the Sun.
+        ra2, dec2 = starleaf.moon_equatorial(datetime(2026, 12, 24, 0, 0))
+        sra, _ = starleaf.sun_equatorial(datetime(2026, 12, 24, 0, 0))
+        antisolar_ra = (sra + 12.0) % 24.0
+        dra = abs(((ra2 - antisolar_ra + 12.0) % 24.0) - 12.0)
+        self.assertLess(dra, 0.6)
+        self.assertGreater(dec2, 15.0)
+        self.assertLess(dec2, 35.0)
+
+    def test_dark_window_shanghai_winter(self):
+        win = starleaf.dark_window(datetime(2026, 12, 19, 21, 0), 31.23, 121.47, 8.0)
+        self.assertEqual(win["status"], "dark")
+        self.assertEqual(win["dusk"].strftime("%Y-%m-%d %H:%M"), "2026-12-19 18:21")
+        self.assertEqual(win["dawn"].strftime("%Y-%m-%d %H:%M"), "2026-12-20 05:21")
+        self.assertAlmostEqual(win["minutes"], 660.0, delta=1.0)
+        line = starleaf.dark_window_summary(win)
+        self.assertEqual(line, "天文暗夜 Dark window · 18:21 → 05:21 · 11h 00m")
+
+    def test_dark_window_sydney_summer(self):
+        win = starleaf.dark_window(datetime(2026, 12, 19, 21, 0), -33.87, 151.21, 11.0)
+        self.assertEqual(win["status"], "dark")
+        self.assertEqual(win["dusk"].strftime("%Y-%m-%d %H:%M"), "2026-12-19 21:48")
+        self.assertEqual(win["dawn"].strftime("%Y-%m-%d %H:%M"), "2026-12-20 03:55")
+        self.assertAlmostEqual(win["minutes"], 367.0, delta=1.5)
+
+    def test_dark_window_reykjavik_seasons(self):
+        winter = starleaf.dark_window(datetime(2026, 12, 19, 21, 0), 64.15, -21.94, 0.0)
+        self.assertEqual(winter["status"], "dark")
+        self.assertEqual(winter["dusk"].strftime("%H:%M"), "18:57")
+        self.assertEqual(winter["dawn"].strftime("%H:%M"), "07:53")
+        self.assertAlmostEqual(winter["minutes"], 776.0, delta=1.5)
+        summer = starleaf.dark_window(datetime(2026, 6, 21, 21, 0), 64.15, -21.94, 0.0)
+        self.assertEqual(summer["status"], "twilight")
+        self.assertIsNone(summer["dusk"])
+        self.assertIsNone(summer["dawn"])
+        self.assertEqual(summer["minutes"], 0.0)
+        self.assertIn("白夜 White night", starleaf.dark_window_summary(summer))
+
+    def test_dark_window_polar_day_and_night(self):
+        polar_day = starleaf.dark_window(datetime(2026, 6, 21, 21, 0), 80.0, 0.0, 0.0)
+        self.assertEqual(polar_day["status"], "polar-day")
+        self.assertIn("极昼", starleaf.dark_window_summary(polar_day))
+        polar_night = starleaf.dark_window(datetime(2026, 12, 21, 21, 0), 86.0, 0.0, 0.0)
+        self.assertEqual(polar_night["status"], "polar-night")
+        self.assertEqual(polar_night["minutes"], 1440.0)
+        self.assertIn("极夜", starleaf.dark_window_summary(polar_night))
+
+    def test_moon_lit_path(self):
+        self.assertIsNone(starleaf.moon_lit_path(100, 100, 10, 0.01))
+        self.assertEqual(starleaf.moon_lit_path(100, 100, 10, 0.5), "")
+        self.assertTrue(starleaf.moon_lit_path(100, 100, 10, 0.34).startswith("M 100.0 90.0"))
+        self.assertTrue(starleaf.moon_lit_path(100, 100, 10, 0.66).startswith("M 100.0 110.0"))
+
+    def test_svg_moon_marker_and_dark_window(self):
+        svg, _, _ = starleaf.make_svg(self._args())
+        self.assertIn('class="moon"', svg)
+        self.assertIn('data-phase="waxing-gibbous"', svg)
+        self.assertIn('data-illum="77"', svg)
+        self.assertIn("月亮 Moon", svg)
+        self.assertIn("月亮在地平线上", svg)
+        self.assertIn("天文暗夜 Dark window · 18:21 → 05:21 · 11h 00m", svg)
+        self.assertIn('fill="#f7e4a6"', svg)
+
+    def test_svg_hides_moon_below_horizon(self):
+        svg, _, _ = starleaf.make_svg(self._args(date="2026-12-09"))
+        self.assertNotIn('class="moon"', svg)
+        self.assertNotIn("月亮 Moon", svg)
+        self.assertIn("月亮在地平线下", svg)
+
+    def test_svg_white_night_in_print_theme(self):
+        svg, _, _ = starleaf.make_svg(self._args(
+            date="2026-06-21", lat=64.15, lon=-21.94, tz=0.0,
+            place="雷克雅未克 Reykjavík", theme="print",
+        ))
+        self.assertIn("白夜 White night", svg)
+        self.assertIn("月亮 Moon", svg)
+        self.assertIn('fill="#9a6428"', svg)
 
 
 if __name__ == "__main__":

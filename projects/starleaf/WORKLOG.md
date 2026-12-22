@@ -159,3 +159,29 @@
 **Next sessions**
 
 - A printable A5 double-sided card or planisphere-style layout; a small legend mapping codes to names; or begin the next Trove project.
+
+## Session 08 — 2026-12-22
+
+**Goal:** turn the Moon from a text-only phase note into a real object on the chart, and answer the other half of “what can we see tonight”: how long is it actually dark?
+
+**Done**
+
+- Added low-precision `sun_equatorial()` and `moon_equatorial()` (Keplerian elements plus the main lunar perturbation terms, after Paul Schlyter’s public notes); checked against the solstices and the 2026-12-24 full moon sitting opposite the Sun.
+- Added `dark_window()`: scans local noon to next noon with a 5-minute grid and bisection for the −18° crossings. Returns `dark`, `twilight` (white night), `polar-day`, or `polar-night` with dusk/dawn and duration; plus `format_duration()`, `dark_window_summary()`, and `moon_lit_path()` for the phase glyph.
+- The Moon now appears on the chart when above the horizon, at its computed place, with a phase-shaped glyph (lit side and fraction) in a warm moon colour and a collision-aware “月亮 Moon” label that gets priority over star labels.
+- The panel’s right side now carries two lines: Moon phase + above/below horizon, and the astronomical dark window (e.g. Shanghai 2026-12-19: `18:21 → 05:21 · 11h 00m`). Highlight cards were nudged down 14 px to make room.
+- CLI output now prints the Moon’s altitude and compass direction and the dark window / white-night status.
+- Refreshed all seven SVG and PNG sample sheets (1588×2246, same export path via headless Chrome). Checked Shanghai dark + print, Shanghai summer, Sydney summer + winter visually; Reykjavik mid-summer white-night sheet verified in tests.
+- Added 10 stdlib tests (Sun at solstices; Moon sample + full-moon opposition; dark windows for Shanghai, Sydney, Reykjavik winter/summer, 80°N polar day, 86°N polar night; glyph path; SVG moon marker, below-horizon hiding, and white-night print text) → **37 tests passing**.
+- Bumped version to `0.5.0`, updated bilingual project README, root READMEs, changelog, and tagged/pushed.
+
+**Known rough edges**
+
+- Sun/Moon positions are deliberately low-precision: fine for deciding where to look, not for occultations or precise rise/set times.
+- The dark-window scan uses a fixed UTC offset across the night, so a DST transition around 2 a.m. can shift the reported morning time by an hour.
+- Moonrise/moonset are not computed; the sheet only says whether the Moon is above or below the horizon at the chosen moment.
+- Polar classifications rely on a 5-minute sample grid, so a very brief dip below −18° right at a tangent could be missed.
+
+**Next sessions**
+
+- A compact legend mapping every visible deep-sky code to its name, a printable A5 double-sided card, or the next Trove project.

@@ -1,5 +1,13 @@
 # Starleaf changelog
 
+## v0.5.0 — 2026-12-22
+
+- Plot the Moon at its computed position on the chart (when above the horizon) with a phase-shaped glyph (lit fraction plus waxing/waning side) and a bilingual “月亮 Moon” label.
+- Add an astronomical dark-window line for the chosen night (Sun below −18°) with explicit white-night, midnight-sun, and polar-night wording, and show whether the Moon is above or below the horizon at the chosen time.
+- Print Moon altitude/direction and the dark window in CLI output.
+- Refresh all seven SVG and PNG sample sheets.
+- Expand the stdlib test suite to 37 tests (solar/lunar positions, twilight windows across latitudes, Moon glyph paths, SVG Moon markers, white-night text).
+
 ## v0.4.0 — 2026-12-21
 
 - Add 14 curated deep-sky landmarks (galaxies, nebulae, clusters) with distinct rose-coloured chart symbols and short codes; visible objects above 10° are shown, with the top three named in a small legend.

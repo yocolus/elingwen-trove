@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -273,6 +273,7 @@ THEMES = {
         "label": "#f6ebd1", "constellation_label": "#d8c394",
         "card": "#101a3e", "card_stroke": "#c8a96b", "star_print": None,
         "deep_sky": "#e3a8c5", "glow": True,
+        "moon": "#f7e4a6", "moon_dark": "#0d1738",
     },
     "print": {
         "bg_top": "#fbf7ee", "bg_mid": "#fbf7ee", "bg_bottom": "#f7f0e2",
@@ -282,6 +283,7 @@ THEMES = {
         "label": "#17223c", "constellation_label": "#6b5b3e",
         "card": "#ffffff", "card_stroke": "#d8c7a8", "star_print": "#1e2b4a",
         "deep_sky": "#7a3f62", "glow": False,
+        "moon": "#9a6428", "moon_dark": "#ffffff",
     },
 }
 
@@ -405,6 +407,208 @@ def moon_phase(dt_local: datetime, tz_hours: float):
     else:
         cn, en = "残月", "Waning Crescent"
     return frac, illum, cn, en
+
+
+def _ecliptic_to_equatorial(x: float, y: float, z: float, ecl_rad: float):
+    """Rotate ecliptic rectangular coordinates into (RA hours, Dec degrees)."""
+    xe = x
+    ye = y * math.cos(ecl_rad) - z * math.sin(ecl_rad)
+    ze = y * math.sin(ecl_rad) + z * math.cos(ecl_rad)
+    ra = math.degrees(math.atan2(ye, xe)) % 360.0 / 15.0
+    dec = math.degrees(math.atan2(ze, math.hypot(xe, ye)))
+    return ra, dec
+
+
+def sun_equatorial(dt_utc: datetime):
+    """Low-precision Sun position (RA hours, Dec degrees); good to ~0.01°."""
+    d = julian_day_utc(dt_utc) - 2451543.5
+    w = math.radians(282.9404 + 4.70935e-5 * d)
+    e = 0.016709 - 1.151e-9 * d
+    mean_anom = math.radians((356.0470 + 0.9856002585 * d) % 360.0)
+    ecc_anom = mean_anom + e * math.sin(mean_anom) * (1.0 + e * math.cos(mean_anom))
+    xv = math.cos(ecc_anom) - e
+    yv = math.sqrt(1.0 - e * e) * math.sin(ecc_anom)
+    lon = math.atan2(yv, xv) + w
+    r = math.hypot(xv, yv)
+    xs, ys = r * math.cos(lon), r * math.sin(lon)
+    ecl = math.radians(23.4393 - 3.563e-7 * d)
+    return _ecliptic_to_equatorial(xs, ys, 0.0, ecl)
+
+
+def moon_equatorial(dt_utc: datetime):
+    """Low-precision Moon position (RA hours, Dec degrees), roughly a few arcminutes.
+
+    Approximate Keplerian orbit plus the main longitude/latitude perturbation
+    terms (after Paul Schlyter's public "Computing planetary positions" notes).
+    Good enough for a beginner handout; not an ephemeris.
+    """
+    d = julian_day_utc(dt_utc) - 2451543.5
+    n_node = math.radians((125.1228 - 0.0529538083 * d) % 360.0)
+    inc = math.radians(5.1454)
+    arg_per = math.radians((318.0634 + 0.1643573223 * d) % 360.0)
+    a = 60.2666  # Earth radii
+    e = 0.054900
+    mean_anom = math.radians((115.3654 + 13.0649929509 * d) % 360.0)
+    ecc_anom = mean_anom + e * math.sin(mean_anom) * (1.0 + e * math.cos(mean_anom))
+    for _ in range(5):
+        ecc_anom -= (ecc_anom - e * math.sin(ecc_anom) - mean_anom) / (1.0 - e * math.cos(ecc_anom))
+    xv = a * (math.cos(ecc_anom) - e)
+    yv = a * math.sqrt(1.0 - e * e) * math.sin(ecc_anom)
+    true_anom = math.atan2(yv, xv)
+    r = math.hypot(xv, yv)
+    xh = r * (math.cos(n_node) * math.cos(true_anom + arg_per)
+              - math.sin(n_node) * math.sin(true_anom + arg_per) * math.cos(inc))
+    yh = r * (math.sin(n_node) * math.cos(true_anom + arg_per)
+              + math.cos(n_node) * math.sin(true_anom + arg_per) * math.cos(inc))
+    zh = r * math.sin(true_anom + arg_per) * math.sin(inc)
+    lon = math.atan2(yh, xh)
+    lat = math.atan2(zh, math.hypot(xh, yh))
+
+    # Main perturbing terms from the Sun and Earth's figure.
+    ms = math.radians((356.0470 + 0.9856002585 * d) % 360.0)
+    ws = math.radians((282.9404 + 4.70935e-5 * d) % 360.0)
+    l_sun = ms + ws
+    l_moon = n_node + arg_per + mean_anom
+    elong = l_moon - l_sun
+    arg_lat = l_moon - n_node
+    lon_corr = (
+        -1.274 * math.sin(mean_anom - 2 * elong)
+        + 0.658 * math.sin(2 * elong)
+        - 0.186 * math.sin(ms)
+        - 0.059 * math.sin(2 * mean_anom - 2 * elong)
+        - 0.057 * math.sin(mean_anom - 2 * elong + ms)
+        + 0.053 * math.sin(mean_anom + 2 * elong)
+        + 0.046 * math.sin(2 * elong - ms)
+        + 0.041 * math.sin(mean_anom - ms)
+        - 0.035 * math.sin(elong)
+        - 0.031 * math.sin(mean_anom + ms)
+        - 0.015 * math.sin(2 * arg_lat - 2 * elong)
+        + 0.011 * math.sin(mean_anom - 4 * elong)
+    )
+    lat_corr = (
+        -0.173 * math.sin(arg_lat - 2 * elong)
+        - 0.055 * math.sin(mean_anom - arg_lat - 2 * elong)
+        - 0.046 * math.sin(mean_anom + arg_lat - 2 * elong)
+        + 0.033 * math.sin(arg_lat + 2 * elong)
+        + 0.017 * math.sin(2 * mean_anom + arg_lat)
+    )
+    lon += math.radians(lon_corr)
+    lat += math.radians(lat_corr)
+    x = r * math.cos(lat) * math.cos(lon)
+    y = r * math.cos(lat) * math.sin(lon)
+    z = r * math.sin(lat)
+    ecl = math.radians(23.4393 - 3.563e-7 * d)
+    return _ecliptic_to_equatorial(x, y, z, ecl)
+
+
+def _sun_altitude(dt_local: datetime, lat_deg: float, lon_deg: float, tz_hours: float):
+    ra, dec = sun_equatorial(dt_local - timedelta(hours=tz_hours))
+    lst, _ = lst_hours(dt_local, lon_deg, tz_hours)
+    return alt_az(ra, dec, lat_deg, lst)[0]
+
+
+def _bisect_sun_crossing(t_a, t_b, threshold, lat_deg, lon_deg, tz_hours):
+    f_a = _sun_altitude(t_a, lat_deg, lon_deg, tz_hours) - threshold
+    for _ in range(24):
+        mid = t_a + (t_b - t_a) / 2
+        f_mid = _sun_altitude(mid, lat_deg, lon_deg, tz_hours) - threshold
+        if (f_a > 0) == (f_mid > 0):
+            t_a, f_a = mid, f_mid
+        else:
+            t_b = mid
+    return t_a + (t_b - t_a) / 2
+
+
+def dark_window(dt_local: datetime, lat_deg: float, lon_deg: float, tz_hours: float,
+                threshold: float = -18.0):
+    """Astronomical dark window for the night beginning on dt_local's date.
+
+    Scans local noon to next local noon on a 5-minute grid with bisection for
+    the crossings. Returns a dict:
+      status  : "dark" (Sun drops below threshold for a while), "twilight"
+                (Sun sets but never reaches the threshold, e.g. white night),
+                "polar-day" (Sun never sets), or "polar-night" (Sun never gets
+                above the threshold all day)
+      dusk    : naive local datetime of the evening crossing, or None
+      dawn    : naive local datetime of the morning crossing, or None
+      minutes : duration of the dark window
+    Daylight-saving changes inside the night are ignored (fixed UTC offset).
+    """
+    start = datetime.combine(dt_local.date(), time(12, 0))
+    end = start + timedelta(days=1)
+    step = timedelta(minutes=5)
+    samples = []
+    t = start
+    while t <= end:
+        samples.append((t, _sun_altitude(t, lat_deg, lon_deg, tz_hours)))
+        t += step
+    below = [alt <= threshold for _, alt in samples]
+    if all(below):
+        return {"status": "polar-night", "dusk": None, "dawn": None, "minutes": 1440.0}
+    best = None
+    i = 0
+    while i < len(samples):
+        if not below[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(samples) and below[j + 1]:
+            j += 1
+        if best is None or (j - i) > (best[1] - best[0]):
+            best = (i, j)
+        i = j + 1
+    if best is None:
+        min_alt = min(alt for _, alt in samples)
+        status = "twilight" if min_alt <= -0.833 else "polar-day"
+        return {"status": status, "dusk": None, "dawn": None, "minutes": 0.0}
+    i, j = best
+    if i == 0 or j == len(samples) - 1:
+        return {"status": "polar-night", "dusk": None, "dawn": None, "minutes": 1440.0}
+    dusk = _bisect_sun_crossing(samples[i - 1][0], samples[i][0], threshold,
+                                lat_deg, lon_deg, tz_hours)
+    dawn = _bisect_sun_crossing(samples[j][0], samples[j + 1][0], threshold,
+                                lat_deg, lon_deg, tz_hours)
+    return {"status": "dark", "dusk": dusk, "dawn": dawn,
+            "minutes": (dawn - dusk).total_seconds() / 60.0}
+
+
+def format_duration(minutes: float) -> str:
+    total = int(round(minutes))
+    return f"{total // 60}h {total % 60:02d}m"
+
+
+def dark_window_summary(win) -> str:
+    """One short bilingual line describing a dark_window() result."""
+    if win["status"] == "dark" and win["dusk"] and win["dawn"]:
+        return (f"天文暗夜 Dark window · {win['dusk']:%H:%M} → {win['dawn']:%H:%M}"
+                f" · {format_duration(win['minutes'])}")
+    if win["status"] == "twilight":
+        return "天文暗夜 Dark window · 白夜 White night（无天文暗夜）"
+    if win["status"] == "polar-day":
+        return "天文暗夜 Dark window · 极昼 Midnight sun（无暗夜）"
+    return "天文暗夜 Dark window · 极夜 Polar night（全天暗夜）"
+
+
+def moon_lit_path(cx: float, cy: float, r: float, frac: float):
+    """SVG path for the sunlit part of a Moon glyph.
+
+    frac is the cycle fraction from moon_phase(). Returns None for a new moon,
+    "" for a full moon (caller fills the whole disc), otherwise a path string.
+    Waxing phases are lit on the right, waning on the left.
+    """
+    if frac < 0.02 or frac > 0.98:
+        return None
+    illum = (1.0 - math.cos(2 * math.pi * frac)) / 2.0
+    if illum > 0.995:
+        return ""
+    semi = max(r * abs(math.cos(2 * math.pi * frac)), 0.01)
+    sweep_back = 1 if illum >= 0.5 else 0
+    if frac < 0.5:  # waxing: right limb
+        return (f"M {cx:.1f} {cy - r:.1f} A {r:.1f} {r:.1f} 0 0 1 {cx:.1f} {cy + r:.1f} "
+                f"A {semi:.1f} {r:.1f} 0 0 {sweep_back} {cx:.1f} {cy - r:.1f} Z")
+    # waning: left limb
+    return (f"M {cx:.1f} {cy + r:.1f} A {r:.1f} {r:.1f} 0 0 1 {cx:.1f} {cy - r:.1f} "
+            f"A {semi:.1f} {r:.1f} 0 0 {sweep_back} {cx:.1f} {cy + r:.1f} Z")
 
 
 def direction_name(az: float):
@@ -550,6 +754,9 @@ def make_svg(args):
     dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
     lst, utc = lst_hours(dt, args.lon, args.tz)
     lat = args.lat
+    moon_frac, moon_illum, moon_cn, moon_en = moon_phase(dt, args.tz)
+    moon_ra, moon_dec = moon_equatorial(utc)
+    moon_alt, moon_az = alt_az(moon_ra, moon_dec, lat, lst)
 
     W, H = 1050, 1485  # A4 at 5 px/mm, viewBox units only
     cx, cy, R = 525, 665, 375
@@ -715,8 +922,30 @@ def make_svg(args):
             add(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="1.4" fill="{dcol}"/>')
         add('</g>')
 
+    # The Moon: phase-shaped glyph drawn at its computed place in the sky.
+    moon_info = None
+    if moon_alt > 0:
+        mx, my = project(moon_alt, moon_az, cx, cy, R)
+        mr = 11.5
+        moon_info = {"x": mx, "y": my, "r": mr}
+        phase_slug = moon_en.lower().replace(" ", "-")
+        add(f'<g class="moon" data-moon="1" data-phase="{phase_slug}" '
+            f'data-illum="{int(round(moon_illum * 100))}">')
+        if theme["glow"]:
+            add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr * 2.3:.1f}" '
+                f'fill="{theme["moon"]}" opacity="0.10"/>')
+        add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr:.1f}" '
+            f'fill="{theme["moon_dark"]}" fill-opacity="{0.62 if theme["glow"] else 1.0}" '
+            f'stroke="{theme["moon"]}" stroke-width="1.5"/>')
+        lit_path = moon_lit_path(mx, my, mr, moon_frac)
+        if lit_path == "":
+            add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="{mr - 0.8:.1f}" fill="{theme["moon"]}"/>')
+        elif lit_path:
+            add(f'<path d="{lit_path}" fill="{theme["moon"]}"/>')
+        add('</g>')
+
     # Label placement order: constellation names first (they sit inside the pattern),
-    # then bright-star labels, then fainter stars.
+    # then the Moon label, then bright-star labels, then fainter stars.
     placer = LabelPlacer()
     leader_lines = []
     zenith_box = (cx + 5, cy - 24, cx + 92, cy + 4)
@@ -725,6 +954,13 @@ def make_svg(args):
     for s, alt, az, x, y in visible:
         rad = max(2.2, 3.2 + (2.6 - s[5]) * 2.6)
         dot_boxes.append((x - rad, y - rad, x + rad, y + rad))
+    if moon_info:
+        dot_boxes.append((moon_info["x"] - moon_info["r"] - 3,
+                          moon_info["y"] - moon_info["r"] - 3,
+                          moon_info["x"] + moon_info["r"] + 3,
+                          moon_info["y"] + moon_info["r"] + 3))
+    dso_icon_boxes = [(dx - 7, dy - 7, dx + 7, dy + 7)
+                      for _, _, _, dx, dy in visible_dso]
 
     def hits_dot(box, pad=1.0):
         return any(LabelPlacer._overlap(box, d, pad) for d in dot_boxes)
@@ -771,6 +1007,45 @@ def make_svg(args):
                     placed_const = True
                     break
             if placed_const:
+                break
+
+    if moon_info:
+        mx, my, mr = moon_info["x"], moon_info["y"], moon_info["r"]
+        fs = 14.5
+        label = "月亮 Moon"
+        w = 2 * fs + 4 + 4 * fs * 0.64 + 8
+        h = fs + 5
+        moon_dirs = [(1, 0), (-1, 0), (0, -1), (0, 1),
+                     (0.7, -0.7), (-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)]
+        placed_moon = False
+        for avoid_dots in (True, False):
+            for scale in (1.0, 1.45, 2.0, 2.7, 3.5):
+                for ux, uy in moon_dirs:
+                    tx = mx + ux * (mr + 5 + w / 2) * scale
+                    ty = my + uy * (mr + 5 + h / 2) * scale
+                    box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                    if any(math.hypot(bx - cx, by - cy) > R - 4
+                           for bx in (box[0], box[2]) for by in (box[1], box[3])):
+                        continue
+                    if any(LabelPlacer._overlap(box, other) for other in placer.boxes):
+                        continue
+                    if avoid_dots and any(LabelPlacer._overlap(box, d, 1.0) for d in dot_boxes):
+                        continue
+                    if any(LabelPlacer._overlap(box, d, 0.0) for d in dso_icon_boxes):
+                        continue
+                    placer.boxes.append(box)
+                    if scale > 1.3:
+                        nx = min(max(mx, box[0]), box[2])
+                        ny = min(max(my, box[1]), box[3])
+                        add(f'<line x1="{mx:.1f}" y1="{my:.1f}" x2="{nx:.1f}" y2="{ny:.1f}" '
+                            f'stroke="{theme["moon"]}" stroke-opacity="0.45" stroke-width="0.9"/>')
+                    add(_text(tx, ty + fs * 0.34, label, fs, theme["moon"],
+                              anchor="middle", spacing=0.4, weight="600", opacity=0.96))
+                    placed_moon = True
+                    break
+                if placed_moon:
+                    break
+            if placed_moon:
                 break
 
     def draw_star_label(item):
@@ -854,8 +1129,6 @@ def make_svg(args):
             draw_star_label(item)
 
     # Short codes for deep-sky landmarks; names are spelled out in the legend below.
-    dso_icon_boxes = [(dx - 7, dy - 7, dx + 7, dy + 7)
-                      for _, _, _, dx, dy in visible_dso]
     dso_dirs = [(1, 0), (-1, 0), (0, -1), (0, 1),
                 (0.7, -0.7), (-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)]
     for obj, alt_d, az_d, dx, dy in sorted(visible_dso, key=lambda t: -t[1]):
@@ -938,13 +1211,16 @@ def make_svg(args):
     add(_text(95, 1162, "今晚看什么", 25, theme["text"], family="serif", weight="600", anchor="start", spacing=2))
     add(_text(95 + 168, 1162, "TONIGHT'S HIGHLIGHTS", 14, theme["muted"], anchor="start", spacing=3, opacity=0.85))
 
-    _, illum, moon_cn, moon_en = moon_phase(dt, args.tz)
-    moon_text = f"月相 Moon · {moon_cn} {int(round(illum * 100))}%"
-    add(_text(W - 95, 1162, moon_text, 16, theme["muted"], anchor="end", spacing=1, opacity=0.95))
+    moon_where = "月亮在地平线上" if moon_alt > 0 else "月亮在地平线下"
+    moon_text = f"月相 Moon · {moon_cn} {int(round(moon_illum * 100))}% · {moon_where}"
+    add(_text(W - 95, 1161, moon_text, 15.5, theme["muted"], anchor="end", spacing=0.8, opacity=0.95))
+    dark = dark_window(dt, lat, args.lon, args.tz)
+    add(_text(W - 95, 1183, dark_window_summary(dark), 13, theme["muted"],
+              anchor="end", spacing=0.3, opacity=0.82))
 
     if highlights:
         col_x = [95, 388, 681]
-        row_y = [1220, 1305]
+        row_y = [1234, 1316]
         for i, (mean_alt, cn, en, mean_az) in enumerate(highlights):
             col = i % 3
             row = i // 3
@@ -966,7 +1242,7 @@ def make_svg(args):
               12, theme["muted"], anchor="middle", spacing=0.5, opacity=0.7))
 
     add('</svg>')
-    return "\n".join(out), highlights, (moon_cn, moon_en, illum)
+    return "\n".join(out), highlights, (moon_cn, moon_en, moon_illum)
 
 
 def main():
@@ -1002,15 +1278,33 @@ def main():
         f.write(svg)
 
     print(f"Starleaf -> {args.out}  ({len(svg):,} chars, theme={args.theme})")
-    print(f"Moon: {moon[0]} {moon[1]} · {int(round(moon[2] * 100))}% illuminated")
+    dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
+    lst, utc = lst_hours(dt, args.lon, args.tz)
+    moon_ra, moon_dec = moon_equatorial(utc)
+    moon_alt, moon_az = alt_az(moon_ra, moon_dec, args.lat, lst)
+    if moon_alt > 0:
+        dc, de = direction_name(moon_az)
+        moon_where = f"above horizon, alt {moon_alt:.0f}° {dc}/{de}"
+    else:
+        moon_where = f"below horizon (alt {moon_alt:.0f}°)"
+    print(f"Moon: {moon[0]} {moon[1]} · {int(round(moon[2] * 100))}% illuminated · {moon_where}")
+    win = dark_window(dt, args.lat, args.lon, args.tz)
+    if win["status"] == "dark":
+        print(f"Dark window (Sun below -18°): {win['dusk']:%H:%M} -> {win['dawn']:%H:%M} next day"
+              f" · {format_duration(win['minutes'])}")
+    elif win["status"] == "twilight":
+        print("Dark window (Sun below -18°): none — white night / no astronomical darkness")
+    elif win["status"] == "polar-day":
+        print("Dark window (Sun below -18°): none — midnight sun")
+    else:
+        print("Dark window (Sun below -18°): all day — polar night")
+
     if highlights:
         print("Tonight's highlights:")
         for mean_alt, cn, en, mean_az in highlights:
             dc, de = direction_name(mean_az)
             print(f"  {cn} {en}: {dc}/{de}, avg alt {mean_alt:.0f}°")
 
-    dt = datetime.strptime(f"{args.date} {args.time}", "%Y-%m-%d %H:%M")
-    lst, utc = lst_hours(dt, args.lon, args.tz)
     dsos = visible_deep_sky(args.lat, lst, 10.0)
     if dsos:
         print("Deep-sky landmarks (above 10°):")
