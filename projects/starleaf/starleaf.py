@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -629,6 +629,47 @@ def visible_deep_sky(lat_deg: float, lst_h: float, min_alt: float = 10.0):
     return found
 
 
+def _legend_text_width(text: str, size: float) -> float:
+    """Rough pixel width estimate for compact legend wrapping (no font metrics needed)."""
+    width = 0.0
+    for ch in text:
+        if ch == " ":
+            width += size * 0.35
+        elif ord(ch) < 128:
+            width += size * 0.62
+        else:
+            width += size
+    return width
+
+
+def deep_sky_legend_lines(visible, max_width: float = 860.0, font_size: float = 11.5):
+    """Wrap every visible deep-sky code + Chinese name into compact legend lines."""
+    if not visible:
+        return []
+    prefix = "深空彩蛋 Deep-sky · "
+    sep = " · "
+    lines = []
+    current = prefix
+    current_w = _legend_text_width(prefix, font_size)
+    for entry in visible:
+        obj = entry[0]
+        item = f"{obj[0]} {obj[1]}"
+        item_w = _legend_text_width(item, font_size)
+        sep_w = _legend_text_width(sep, font_size) if current != prefix else 0.0
+        if current != prefix and current_w + sep_w + item_w > max_width:
+            lines.append(current)
+            current = item
+            current_w = item_w
+        else:
+            if current != prefix:
+                current += sep
+                current_w += sep_w
+            current += item
+            current_w += item_w
+    lines.append(current)
+    return lines
+
+
 def format_latitude(lat: float) -> str:
     return f"{'北纬' if lat >= 0 else '南纬'} {abs(lat):.2f}°"
 
@@ -1198,29 +1239,33 @@ def make_svg(args):
     highlights.sort(reverse=True)
     highlights = highlights[:6]
 
-    # Lower panel
-    top_dso = sorted(visible_dso, key=lambda t: -t[1])[:3]
-    if top_dso:
-        dso_legend = "深空彩蛋 Deep-sky · " + " · ".join(
-            f"{obj[0]} {obj[1]}" for obj, _, _, _, _ in top_dso
-        )
-        add(_text(W - 95, 1109, dso_legend, 12.5, theme["deep_sky"],
-                  anchor="end", spacing=0.3, opacity=0.9))
-    line_y = 1128
+    # Lower panel — every visible deep-sky code is spelled out in a compact key.
+    legend_lines = deep_sky_legend_lines(sorted(visible_dso, key=lambda t: -t[1]))
+    if legend_lines:
+        multi = len(legend_lines) > 1
+        legend_top = 1114 if multi else 1120
+        for i, legend_line in enumerate(legend_lines):
+            add(_text(95, legend_top + i * 15, legend_line, 11.5, theme["deep_sky"],
+                      anchor="start", spacing=0.3, opacity=0.92))
+        line_y = 1146 if multi else 1138
+    else:
+        line_y = 1138
+    title_y = line_y + 31
     add(f'<line x1="95" y1="{line_y}" x2="{W-95}" y2="{line_y}" stroke="{theme["accent"]}" stroke-opacity="0.35" stroke-width="1"/>')
-    add(_text(95, 1162, "今晚看什么", 25, theme["text"], family="serif", weight="600", anchor="start", spacing=2))
-    add(_text(95 + 168, 1162, "TONIGHT'S HIGHLIGHTS", 14, theme["muted"], anchor="start", spacing=3, opacity=0.85))
+    add(_text(95, title_y, "今晚看什么", 25, theme["text"], family="serif", weight="600", anchor="start", spacing=2))
+    add(_text(95 + 168, title_y, "TONIGHT'S HIGHLIGHTS", 14, theme["muted"], anchor="start", spacing=3, opacity=0.85))
 
     moon_where = "月亮在地平线上" if moon_alt > 0 else "月亮在地平线下"
     moon_text = f"月相 Moon · {moon_cn} {int(round(moon_illum * 100))}% · {moon_where}"
-    add(_text(W - 95, 1161, moon_text, 15.5, theme["muted"], anchor="end", spacing=0.8, opacity=0.95))
+    add(_text(W - 95, title_y - 1, moon_text, 15.5, theme["muted"], anchor="end", spacing=0.8, opacity=0.95))
     dark = dark_window(dt, lat, args.lon, args.tz)
-    add(_text(W - 95, 1183, dark_window_summary(dark), 13, theme["muted"],
+    add(_text(W - 95, title_y + 21, dark_window_summary(dark), 13, theme["muted"],
               anchor="end", spacing=0.3, opacity=0.82))
 
     if highlights:
         col_x = [95, 388, 681]
-        row_y = [1234, 1316]
+        row_step = 78 if len(legend_lines) > 1 else 82
+        row_y = [title_y + 72, title_y + 72 + row_step]
         for i, (mean_alt, cn, en, mean_az) in enumerate(highlights):
             col = i % 3
             row = i // 3
@@ -1308,7 +1353,7 @@ def main():
     dsos = visible_deep_sky(args.lat, lst, 10.0)
     if dsos:
         print("Deep-sky landmarks (above 10°):")
-        for obj, alt, az in dsos[:6]:
+        for obj, alt, az in dsos:
             code, cn, en, kind, _, _, _ = obj
             dc, de = direction_name(az)
             print(f"  {code} {cn} {en}: {dc}/{de}, alt {alt:.0f}°")

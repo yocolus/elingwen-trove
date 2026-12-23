@@ -1,5 +1,12 @@
 # Starleaf changelog
 
+## v0.6.0 — 2026-12-23
+
+- Spell out every visible deep-sky landmark in the chart legend (highest first), wrapping onto a compact second line when the sky shows up to nine objects; no visible code is left unexplained.
+- Print the complete visible deep-sky list in CLI output (removing the old six-object cutoff).
+- Refresh all seven SVG and PNG sample sheets.
+- Expand the stdlib test suite to 39 tests (full-legend coverage, line-width limits, and a nine-object two-line wrap case).
+
 ## v0.5.0 — 2026-12-22
 
 - Plot the Moon at its computed position on the chart (when above the horizon) with a phase-shaped glyph (lit fraction plus waxing/waning side) and a bilingual “月亮 Moon” label.

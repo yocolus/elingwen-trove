@@ -185,3 +185,27 @@
 **Next sessions**
 
 - A compact legend mapping every visible deep-sky code to its name, a printable A5 double-sided card, or the next Trove project.
+
+## Session 09 — 2026-12-23
+
+**Goal:** close the small legend gap left by v0.4 — the chart showed codes for every deep-sky landmark above 10°, but only named the top three.
+
+**Done**
+
+- Added `deep_sky_legend_lines()` (with a small `_legend_text_width()` width estimator): formats every visible deep-sky object as `code 中文名`, highest first, starting with `深空彩蛋 Deep-sky · ` and wrapping to a second line when needed.
+- The lower panel now prints the whole legend instead of the top three. The separator and highlight cards shift down a few pixels to make room; when the legend wraps to two lines, the cards compress their row gap slightly so the footer stays clear.
+- Removed the six-object cutoff from CLI deep-sky output, so the terminal and the sheet list the same visible set.
+- Checked Shanghai winter now spells out all seven objects (M45, M33, 双星团, M31, M42, M81, M44) on one line, and a nine-object Reykjavik night (2026-01-01 22:00) wraps cleanly onto a short second line with no collision. Visually checked refreshed Shanghai dark + print, Reykjavik winter, and the nine-object layout.
+- Refreshed all seven SVG and PNG sample sheets (1588×2246 via headless Chrome).
+- Added 2 stdlib tests: every visible object appears in both legend and SVG; nine visible objects wrap onto two lines within the width budget and still parse as XML → **39 tests passing**.
+- Bumped version to `0.6.0`, updated bilingual project READMEs, root READMEs, changelog, examples, and tagged/pushed.
+
+**Known rough edges**
+
+- Legend width uses an estimated character width rather than real font metrics; it is deliberately conservative, so lines stay inside the 860-unit margin on a typical A4 print.
+- The legend lists Chinese names only (English names remain in the CLI output) to stay compact; more than nine curated landmarks above 10° would need a third line.
+- At most nine of the 14 curated objects can be above 10° at once in a latitude/sidereal-time sweep, which is why two lines cover every current case.
+
+**Next sessions**
+
+- A printable A5 double-sided card, an optional legend key for deep-sky symbol kinds, or the next Trove project.

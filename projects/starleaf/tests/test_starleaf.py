@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.5.0")
+        self.assertEqual(starleaf.__version__, "0.6.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -280,6 +280,51 @@ class DeepSkyTests(unittest.TestCase):
         self.assertIn("M45 昴星团", svg)
         self.assertIn("M33 三角座星系", svg)
         self.assertIn("#e3a8c5", svg)  # deep-sky accent in dark theme
+
+    def test_legend_lists_every_visible_deep_sky(self):
+        dt = datetime(2026, 12, 19, 21, 0)
+        lst, _ = starleaf.lst_hours(dt, 121.47, 8.0)
+        visible = starleaf.visible_deep_sky(31.23, lst)
+        self.assertEqual(len(visible), 7)
+        lines = starleaf.deep_sky_legend_lines(visible)
+        self.assertEqual(len(lines), 1)
+        self.assertLessEqual(starleaf._legend_text_width(lines[0], 11.5), 860.0)
+        joined = "\n".join(lines)
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        for obj, _, _ in visible:
+            entry = f"{obj[0]} {obj[1]}"
+            self.assertIn(entry, joined)
+            self.assertIn(entry, svg)
+        # The three highest used to be the whole legend; the two faintest
+        # visible objects (M81, M44) must now be named too.
+        self.assertIn("M81 波德星系", svg)
+        self.assertIn("M44 鬼星团", svg)
+
+    def test_legend_wraps_cleanly_when_nine_objects_are_visible(self):
+        dt = datetime(2026, 1, 1, 22, 0)
+        lst, _ = starleaf.lst_hours(dt, -21.94, 0.0)
+        visible = starleaf.visible_deep_sky(64.15, lst)
+        self.assertEqual(len(visible), 9)
+        lines = starleaf.deep_sky_legend_lines(visible)
+        self.assertEqual(len(lines), 2)
+        for line in lines:
+            self.assertLessEqual(starleaf._legend_text_width(line, 11.5), 860.0)
+        joined = "\n".join(lines)
+        for obj, _, _ in visible:
+            self.assertIn(f"{obj[0]} {obj[1]}", joined)
+        args = Namespace(
+            date="2026-01-01", time="22:00", lat=64.15, lon=-21.94, tz=0.0,
+            place="雷克雅未克 Reykjavík", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        import xml.etree.ElementTree as ET
+        ET.fromstring(svg)
+        for line in lines:
+            self.assertIn(line, svg)
 
     def test_southern_sample_includes_southern_deep_sky(self):
         args = Namespace(
