@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.6.0")
+        self.assertEqual(starleaf.__version__, "0.7.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -437,6 +437,70 @@ class MoonAndDarknessTests(unittest.TestCase):
         self.assertIn("白夜 White night", svg)
         self.assertIn("月亮 Moon", svg)
         self.assertIn('fill="#9a6428"', svg)
+
+
+class PlanetTests(unittest.TestCase):
+    def test_planet_positions_close_to_reference(self):
+        # Reference positions (Heavens-Above planet summary, 2026-12-25 ~13 UT).
+        ref = {
+            "mercury": (17 + 54 / 60 + 23.7 / 3600, -(24 + 36 / 60 + 50 / 3600)),
+            "venus": (14 + 59 / 60 + 59.0 / 3600, -(13 + 37 / 60 + 33 / 3600)),
+            "mars": (10 + 45 / 60 + 1.3 / 3600, 11 + 12 / 60 + 57 / 3600),
+            "jupiter": (9 + 55 / 60 + 47.9 / 3600, 13 + 33 / 60 + 49 / 3600),
+            "saturn": (0 + 32 / 60 + 20.3 / 3600, 0 + 47 / 60 + 6 / 3600),
+        }
+        positions = starleaf.planet_positions(datetime(2026, 12, 25, 13, 0))
+        self.assertEqual([p[0] for p in positions],
+                         ["mercury", "venus", "mars", "jupiter", "saturn"])
+        for key, cn, en, ra, dec in positions:
+            rra, rdec = ref[key]
+            dra_h = abs(((ra - rra + 12) % 24) - 12)
+            self.assertLess(dra_h, 0.08, key)   # within ~1.2° of arc
+            self.assertLess(abs(dec - rdec), 0.35, key)
+            self.assertTrue(cn and en)
+
+    def test_visible_planets_sample_night(self):
+        vis = starleaf.visible_planets(datetime(2026, 12, 19, 21, 0),
+                                       31.23, 121.47, 8.0)
+        self.assertEqual([p[0] for p in vis], ["saturn"])
+        sat = vis[0]
+        self.assertAlmostEqual(sat[5], 44.2, delta=1.0)
+        self.assertAlmostEqual(sat[6], 235.6, delta=2.0)
+        vis_xmas = starleaf.visible_planets(datetime(2026, 12, 25, 23, 0),
+                                            31.23, 121.47, 8.0)
+        self.assertEqual([p[0] for p in vis_xmas], ["mars", "jupiter", "saturn"])
+        for p in vis_xmas:
+            self.assertGreater(p[5], 10.0)
+            self.assertLess(p[5], 30.0)
+
+    def test_svg_planets_on_christmas_night(self):
+        args = Namespace(
+            date="2026-12-25", time="23:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        for key, label in (("mars", "火星 Mars"), ("jupiter", "木星 Jupiter"),
+                           ("saturn", "土星 Saturn")):
+            self.assertIn(f'data-planet="{key}"', svg)
+            self.assertIn(label, svg)
+        self.assertIn("#8fd8c8", svg)
+        import xml.etree.ElementTree as ET
+        ET.fromstring(svg)
+        args.theme = "print"
+        svg_print, _, _ = starleaf.make_svg(args)
+        self.assertIn("#1f6b5c", svg_print)
+        self.assertNotIn("#8fd8c8", svg_print)
+
+    def test_svg_hides_planets_below_horizon(self):
+        args = Namespace(
+            date="2026-12-19", time="21:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        self.assertIn('data-planet="saturn"', svg)
+        self.assertIn("土星 Saturn", svg)
+        self.assertNotIn('data-planet="jupiter"', svg)
+        self.assertNotIn("木星 Jupiter", svg)
 
 
 if __name__ == "__main__":

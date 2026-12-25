@@ -1,5 +1,12 @@
 # Starleaf changelog
 
+## v0.7.0 — 2026-12-25
+
+- Plot the five naked-eye planets (Mercury, Venus, Mars, Jupiter, Saturn) on the chart when above the horizon, with teal ring-and-dot markers (Saturn gets a small ring) and collision-aware bilingual labels.
+- Print each visible planet’s compass direction and altitude in the CLI output.
+- Add a Shanghai Christmas-night sample (2026-12-25 23:00) showing Mars, Jupiter, and Saturn together; refresh all 8 SVG/PNG sample sheets (1588×2246 PNG).
+- Expand the stdlib test suite to 43 tests (reference planet positions, visibility, chart markers and labels, print-theme ink, below-horizon hiding).
+
 ## v0.6.0 — 2026-12-23
 
 - Spell out every visible deep-sky landmark in the chart legend (highest first), wrapping onto a compact second line when the sky shows up to nine objects; no visible code is left unexplained.

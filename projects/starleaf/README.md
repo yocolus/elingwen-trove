@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**Status:** v0.6.0 — full deep-sky legend (2026-12-23)
+**Status:** v0.7.0 — naked-eye planets on the chart (2026-12-25)
 
 Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
 
@@ -33,9 +33,10 @@ Open `sky.svg` in a browser to inspect it, or print it to PDF at A4 size. Two th
 
 `--city` fills in public city-centre coordinates, the place label, and the right timezone. `--list-cities` shows all 12 presets: Shanghai, Beijing, Tokyo, Singapore, Sydney, Auckland, London, Paris, Reykjavík, New York, Los Angeles, and New Delhi. Daylight saving for London, Paris, New York, Los Angeles, Sydney, and Auckland is handled by small built-in rules (no `tzdata` package needed). Explicit `--lat`, `--lon`, `--tz`, or `--place` values always override the preset.
 
-Samples (all at 21:00 local time):
+Samples (21:00 local time unless noted):
 
 - Shanghai winter — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-19-shanghai-dark.svg) · [print preview](examples/starleaf-2026-12-19-shanghai-print.png) · [print SVG](examples/starleaf-2026-12-19-shanghai-print.svg)
+- Shanghai Christmas night (Mars, Jupiter, and Saturn above the horizon) — 2026-12-25 23:00: [dark preview](examples/starleaf-2026-12-25-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-12-25-shanghai-dark.svg)
 - Shanghai summer — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-shanghai-dark.png) · [dark SVG](examples/starleaf-2026-06-21-shanghai-dark.svg)
 - Sydney summer (southern hemisphere) — 2026-12-19: [dark preview](examples/starleaf-2026-12-19-sydney-dark.png) · [dark SVG](examples/starleaf-2026-12-19-sydney-dark.svg)
 - Sydney winter (Crux and Centaurus high) — 2026-06-21: [dark preview](examples/starleaf-2026-06-21-sydney-dark.png) · [dark SVG](examples/starleaf-2026-06-21-sydney-dark.svg)
@@ -49,6 +50,8 @@ Labels use collision-aware placement: labels avoid other labels *and* star dots,
 A new v0.4 layer adds **14 curated deep-sky landmarks** — galaxies, nebulae, and clusters such as M31, M42, M45, the Double Cluster, 47 Tucanae, and the Large Magellanic Cloud. Any above 10° altitude gets a distinct rose-coloured symbol and short code on the chart. Since v0.6, the small Deep-sky legend under the horizon names **every visible object** (highest first, wrapping onto a second line when needed), and the terminal output lists the full visible set rather than stopping at six.
 
 A v0.5 layer puts the **Moon** on the chart at its computed sky position (only when above the horizon), drawn as a phase-shaped glyph whose lit fraction and waxing/waning side follow the phase, with a bilingual “月亮 Moon” label. The panel now also reports tonight’s **astronomical dark window** (when the Sun is below −18°; e.g. Shanghai on 2026-12-19: 18:21 → 05:21 · 11h 00m) — or says plainly when there is none (white night, midnight sun, or polar night) — and whether the Moon is above or below the horizon at the chosen time. The terminal output prints the Moon’s altitude/direction and the dark window as well. Sun and Moon positions come from low-precision analytical models (Sun to about 0.01°, Moon to a fraction of a degree); dark-window times are local wall-clock estimates and ignore daylight-saving changes inside the night.
+
+Since v0.7, the five **naked-eye planets** — Mercury, Venus, Mars, Jupiter, and Saturn — are plotted on the chart whenever they are above the horizon at the chosen moment, with teal ring-and-dot markers (Saturn gets a little ring) and collision-aware bilingual labels such as “土星 Saturn”. The CLI prints each visible planet’s compass direction and altitude. Positions come from Keplerian elements plus the main Jupiter/Saturn perturbations, good to roughly 1° — a friendly pointer, not an almanac. “Above the horizon” does not account for twilight glare, daylight, weather, or local obstructions; Uranus and Neptune are not included. On the Christmas-night Shanghai sample above, Mars, Jupiter, and Saturn are all up at 23:00.
 
 ## The problem
 
@@ -76,12 +79,12 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - Output: A4 portrait SVG (210 × 297 mm ratio), two themes: `dark` (screen / night) and `print` (ink-friendly light paper).
 - A circular zenith chart with bright stars, major constellation lines, Chinese and English star/constellation names, deep-sky landmark symbols, horizon directions, and altitude rings.
 - A short "Tonight" panel generated from the chart: a few constellations above the horizon, grouped by compass direction.
-- Approximate Moon phase and position, an astronomical dark-window estimate for the night (white night / polar day / polar night are labelled), and the local date/time/location footer.
+- Approximate Moon phase and position, the five naked-eye planets when above the horizon (added in v0.7.0), an astronomical dark-window estimate for the night (white night / polar day / polar night are labelled), and the local date/time/location footer.
 - Honest disclaimer: bright-star positions are approximate (about 1° or better), intended for casual stargazing and teaching — not for navigation or precise ephemerides.
 
 **Out of scope for V1**
 
-- Planets, comets, satellites, eclipses, meteor-shower forecasting, moonrise/moonset timetables; a full deep-sky catalog (v0.4 adds 14 curated landmarks only).
+- Uranus, Neptune, comets, satellites, eclipses, meteor-shower forecasting, moonrise/moonset timetables, and rise/set times for planets; a full deep-sky catalog (v0.4 adds 14 curated landmarks only).
 - All 88 constellations or a full star catalog; the curated set covers 31 constellations and 148 bright stars, now spanning both hemispheres (it was northern-biased in v0.1).
 - Interactive GUI, website, mobile app, server, or installation wizard.
 - High-precision ephemerides or third-party astronomy dependencies.
@@ -120,6 +123,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - **M8 — v0.4.0 deep-sky landmarks (2026-12-21, done):** 14 curated galaxies, nebulae, and clusters with rose-coloured chart symbols, short codes, a three-object legend, and CLI output; refreshed all 7 SVG/PNG samples; 27 stdlib tests, GitHub tag.
 - **M9 — v0.5.0 Moon on the chart & dark hours (2026-12-22, done):** the Moon is plotted at its computed sky position with a phase-shaped glyph and label when above the horizon; a dark-window line shows astronomical twilight limits (or white night / midnight sun / polar night) plus Moon above/below horizon, and CLI output; refreshed all 7 SVG/PNG samples; 37 stdlib tests, GitHub tag.
 - **M10 — v0.6.0 full deep-sky legend (2026-12-23, done):** every visible deep-sky landmark is named under the horizon (wrapped onto up to two compact lines), the CLI prints all visible objects, all 7 SVG/PNG samples refreshed, 39 stdlib tests, GitHub tag.
+- **M11 — v0.7.0 naked-eye planets (2026-12-25, done):** Mercury, Venus, Mars, Jupiter, and Saturn plotted above the horizon with teal ring-and-dot markers, Saturn’s ring, collision-aware bilingual labels, and CLI direction/altitude output; added a Shanghai Christmas-night sample with three planets; refreshed all 8 SVG/PNG samples; 43 stdlib tests, GitHub tag.
 - **Later (not promised):** more constellations, optional PNG export via system tools, printable double-sided A5 card, the next Trove project.
 
 ## Research sources
@@ -132,6 +136,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - Lawrence Hall of Science star wheels: <https://lawrencehallofscience.org/activities/star-wheels/>
 - Whiz.tools SVG constellation viewer: <https://whiz.tools/zh/specialty-tools/visible-constellation-predictor-svg-map>
 - Low-precision Sun/Moon position and twilight math (after Paul Schlyter’s notes): <https://www.stjarnhimlen.se/comp/ppcomp.html>
+- Heavens-Above planet summary (spot-check reference for the 2026-12-25 planet test): <https://www.heavens-above.com/PlanetSummary.aspx>
 
 ## License
 

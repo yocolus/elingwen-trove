@@ -951,6 +951,12 @@
 <ellipse cx="420.9" cy="411.1" rx="8.2" ry="4.1" transform="rotate(-28 420.9 411.1)" fill="none" stroke="#e3a8c5" stroke-width="1.5"/>
 <circle cx="420.9" cy="411.1" r="1.2" fill="#e3a8c5"/>
 </g>
+<g class="planet" data-planet="saturn" data-alt="44">
+<circle cx="682.5" cy="772.8" r="10.0" fill="#8fd8c8" opacity="0.10"/>
+<ellipse cx="682.5" cy="772.8" rx="8.4" ry="3.1" transform="rotate(-22 682.5 772.8)" fill="none" stroke="#8fd8c8" stroke-width="1.5"/>
+<circle cx="682.5" cy="772.8" r="4.8" fill="#182452" fill-opacity="0.76" stroke="#8fd8c8" stroke-width="1.6"/>
+<circle cx="682.5" cy="772.8" r="1.8" fill="#8fd8c8"/>
+</g>
 <g class="moon" data-moon="1" data-phase="waxing-gibbous" data-illum="77">
 <circle cx="617.0" cy="728.2" r="26.4" fill="#f7e4a6" opacity="0.10"/>
 <circle cx="617.0" cy="728.2" r="11.5" fill="#0d1738" fill-opacity="0.62" stroke="#f7e4a6" stroke-width="1.5"/>
@@ -985,6 +991,8 @@
 <text x="460.0" y="889.2" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="17" fill="#d8c394" font-weight="400" letter-spacing="1" fill-opacity="0.95">波江座</text>
 <text x="460.0" y="905.2" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="10" fill="#d8c394" font-weight="400" letter-spacing="0.5" fill-opacity="0.72">Eridanus</text>
 <text x="672.6" y="733.1" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14.5" fill="#f7e4a6" font-weight="600" letter-spacing="0.4" fill-opacity="0.96">月亮 Moon</text>
+<line x1="682.5" y1="772.8" x2="682.5" y2="791.6" stroke="#8fd8c8" stroke-opacity="0.40" stroke-width="0.9"/>
+<text x="682.5" y="805.8" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14.0" fill="#8fd8c8" font-weight="600" letter-spacing="0.4" fill-opacity="0.96">土星 Saturn</text>
 <line x1="271.6" y1="829.3" x2="262.0" y2="769.8" stroke="#f6ebd1" stroke-opacity="0.28" stroke-width="0.8"/>
 <text x="225.0" y="756.5" text-anchor="middle" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="22" fill="#f6ebd1" font-weight="400" letter-spacing="1" fill-opacity="0.95">天狼星</text>
 <text x="225.0" y="770.5" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="11" fill="#aebbe6" font-weight="400">Sirius</text>

@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -264,6 +264,31 @@ DEEP_SKY = [
 ]
 DEEP_SKY_KINDS = {"galaxy", "nebula", "cluster"}
 
+# Five naked-eye planets shown on the chart when above the horizon.
+PLANETS = [
+    ("mercury", "水星", "Mercury"),
+    ("venus", "金星", "Venus"),
+    ("mars", "火星", "Mars"),
+    ("jupiter", "木星", "Jupiter"),
+    ("saturn", "土星", "Saturn"),
+]
+
+# Keplerian elements at d = days since 2000 Jan 0.0 (JD 2451543.5), after
+# Paul Schlyter's public "Computing planetary positions" notes.
+# (N0, Nd, i0, id, w0, wd, a, e0, ed, M0, Md)
+_PLANET_ELEMENTS = {
+    "mercury": (48.3313, 3.24587e-5, 7.0047, 5.00e-8, 29.1241, 1.01444e-5,
+                0.387098, 0.205635, 5.59e-10, 168.6562, 4.0923344368),
+    "venus": (76.6799, 2.46590e-5, 3.3946, 2.75e-8, 54.8910, 1.38374e-5,
+              0.723330, 0.006773, -1.302e-9, 48.0052, 1.6021302244),
+    "mars": (49.5574, 2.11081e-5, 1.8497, -1.78e-8, 286.5016, 2.92961e-5,
+             1.523688, 0.093405, 2.516e-9, 18.6021, 0.5240207766),
+    "jupiter": (100.4542, 2.76854e-5, 1.3030, -1.557e-7, 273.8777, 1.64505e-5,
+                5.20256, 0.048498, 4.469e-9, 19.8950, 0.0830853001),
+    "saturn": (113.6634, 2.38980e-5, 2.4886, -1.081e-7, 339.3939, 2.97661e-5,
+               9.55475, 0.055546, -9.499e-9, 316.9670, 0.0334442282),
+}
+
 THEMES = {
     "dark": {
         "bg_top": "#050817", "bg_mid": "#0b1230", "bg_bottom": "#17224a",
@@ -274,6 +299,7 @@ THEMES = {
         "card": "#101a3e", "card_stroke": "#c8a96b", "star_print": None,
         "deep_sky": "#e3a8c5", "glow": True,
         "moon": "#f7e4a6", "moon_dark": "#0d1738",
+        "planet": "#8fd8c8",
     },
     "print": {
         "bg_top": "#fbf7ee", "bg_mid": "#fbf7ee", "bg_bottom": "#f7f0e2",
@@ -284,6 +310,7 @@ THEMES = {
         "card": "#ffffff", "card_stroke": "#d8c7a8", "star_print": "#1e2b4a",
         "deep_sky": "#7a3f62", "glow": False,
         "moon": "#9a6428", "moon_dark": "#ffffff",
+        "planet": "#1f6b5c",
     },
 }
 
@@ -419,9 +446,11 @@ def _ecliptic_to_equatorial(x: float, y: float, z: float, ecl_rad: float):
     return ra, dec
 
 
-def sun_equatorial(dt_utc: datetime):
-    """Low-precision Sun position (RA hours, Dec degrees); good to ~0.01°."""
-    d = julian_day_utc(dt_utc) - 2451543.5
+def _sun_helio_ecl(d: float):
+    """Sun's geocentric ecliptic rectangular coordinates in AU.
+
+    Earth's heliocentric position is the negative of this vector.
+    """
     w = math.radians(282.9404 + 4.70935e-5 * d)
     e = 0.016709 - 1.151e-9 * d
     mean_anom = math.radians((356.0470 + 0.9856002585 * d) % 360.0)
@@ -430,9 +459,102 @@ def sun_equatorial(dt_utc: datetime):
     yv = math.sqrt(1.0 - e * e) * math.sin(ecc_anom)
     lon = math.atan2(yv, xv) + w
     r = math.hypot(xv, yv)
-    xs, ys = r * math.cos(lon), r * math.sin(lon)
+    return r * math.cos(lon), r * math.sin(lon)
+
+
+def sun_equatorial(dt_utc: datetime):
+    """Low-precision Sun position (RA hours, Dec degrees); good to ~0.01°."""
+    d = julian_day_utc(dt_utc) - 2451543.5
+    xs, ys = _sun_helio_ecl(d)
     ecl = math.radians(23.4393 - 3.563e-7 * d)
     return _ecliptic_to_equatorial(xs, ys, 0.0, ecl)
+
+
+def _planet_helio_ecl(key: str, d: float):
+    """Heliocentric ecliptic rectangular coordinates (AU) for a planet."""
+    n0, nd, i0, idot, w0, wd, a, e0, ed, m0, md = _PLANET_ELEMENTS[key]
+    n_node = math.radians((n0 + nd * d) % 360.0)
+    inc = math.radians(i0 + idot * d)
+    w = math.radians((w0 + wd * d) % 360.0)
+    e = e0 + ed * d
+    mean_anom = math.radians((m0 + md * d) % 360.0)
+    ecc_anom = mean_anom + e * math.sin(mean_anom) * (1.0 + e * math.cos(mean_anom))
+    for _ in range(3):
+        ecc_anom -= ((ecc_anom - e * math.sin(ecc_anom) - mean_anom)
+                     / (1.0 - e * math.cos(ecc_anom)))
+    xv = a * (math.cos(ecc_anom) - e)
+    yv = a * math.sqrt(1.0 - e * e) * math.sin(ecc_anom)
+    true_anom = math.atan2(yv, xv)
+    r = math.hypot(xv, yv)
+    xh = r * (math.cos(n_node) * math.cos(true_anom + w)
+              - math.sin(n_node) * math.sin(true_anom + w) * math.cos(inc))
+    yh = r * (math.sin(n_node) * math.cos(true_anom + w)
+              + math.cos(n_node) * math.sin(true_anom + w) * math.cos(inc))
+    zh = r * math.sin(true_anom + w) * math.sin(inc)
+    if key not in ("jupiter", "saturn"):
+        return xh, yh, zh
+
+    # Main Jupiter/Saturn mutual perturbations (degrees in Schlyter's notes).
+    mj = math.radians((19.8950 + 0.0830853001 * d) % 360.0)
+    ms = math.radians((316.9670 + 0.0334442282 * d) % 360.0)
+    if key == "jupiter":
+        lon_corr = (-0.332 * math.sin(2 * mj - 5 * ms - math.radians(67.6))
+                    - 0.056 * math.sin(2 * mj - 2 * ms + math.radians(21.0))
+                    + 0.042 * math.sin(3 * mj - 5 * ms + math.radians(21.0))
+                    - 0.036 * math.sin(mj - 2 * ms)
+                    + 0.022 * math.cos(mj - ms)
+                    + 0.023 * math.sin(2 * mj - 3 * ms + math.radians(52.0))
+                    - 0.016 * math.sin(mj - 5 * ms - math.radians(69.0)))
+        lat_corr = 0.0
+    else:
+        lon_corr = (0.812 * math.sin(2 * mj - 5 * ms - math.radians(67.6))
+                    - 0.229 * math.cos(2 * mj - 4 * ms - math.radians(2.0))
+                    + 0.119 * math.sin(mj - 2 * ms - math.radians(3.0))
+                    + 0.046 * math.sin(2 * mj - 6 * ms - math.radians(69.0))
+                    + 0.014 * math.sin(mj - 3 * ms + math.radians(32.0)))
+        lat_corr = (-0.020 * math.cos(2 * mj - 4 * ms - math.radians(2.0))
+                    + 0.018 * math.sin(2 * mj - 6 * ms - math.radians(49.0)))
+    lon = math.atan2(yh, xh) + math.radians(lon_corr)
+    lat = math.atan2(zh, math.hypot(xh, yh)) + math.radians(lat_corr)
+    rr = math.hypot(xh, yh, zh)
+    return (rr * math.cos(lat) * math.cos(lon),
+            rr * math.cos(lat) * math.sin(lon),
+            rr * math.sin(lat))
+
+
+def planet_equatorial(key: str, dt_utc: datetime):
+    """Low-precision geocentric planet position (RA hours, Dec degrees).
+
+    Uses Keplerian elements and the main Jupiter/Saturn perturbations, good to
+    roughly a fraction of a degree — fine for a beginner handout, not an almanac.
+    """
+    d = julian_day_utc(dt_utc) - 2451543.5
+    xs, ys = _sun_helio_ecl(d)
+    xh, yh, zh = _planet_helio_ecl(key, d)
+    xg, yg, zg = xh + xs, yh + ys, zh
+    ecl = math.radians(23.4393 - 3.563e-7 * d)
+    return _ecliptic_to_equatorial(xg, yg, zg, ecl)
+
+
+def planet_positions(dt_utc: datetime):
+    """Return [(key, 中文名, English, RA hours, Dec deg), ...] for the five planets."""
+    out = []
+    for key, cn, en in PLANETS:
+        ra, dec = planet_equatorial(key, dt_utc)
+        out.append((key, cn, en, ra, dec))
+    return out
+
+
+def visible_planets(dt_local: datetime, lat_deg: float, lon_deg: float,
+                    tz_hours: float, min_alt: float = 0.0):
+    """Planets above min_alt at dt_local, as (key, cn, en, ra, dec, alt, az)."""
+    lst, utc = lst_hours(dt_local, lon_deg, tz_hours)
+    out = []
+    for key, cn, en, ra, dec in planet_positions(utc):
+        alt, az = alt_az(ra, dec, lat_deg, lst)
+        if alt >= min_alt:
+            out.append((key, cn, en, ra, dec, alt, az))
+    return out
 
 
 def moon_equatorial(dt_utc: datetime):
@@ -798,9 +920,14 @@ def make_svg(args):
     moon_frac, moon_illum, moon_cn, moon_en = moon_phase(dt, args.tz)
     moon_ra, moon_dec = moon_equatorial(utc)
     moon_alt, moon_az = alt_az(moon_ra, moon_dec, lat, lst)
-
     W, H = 1050, 1485  # A4 at 5 px/mm, viewBox units only
     cx, cy, R = 525, 665, 375
+    planet_objs = []
+    for pkey, pcn, pen, pra, pdec in planet_positions(utc):
+        palt, paz = alt_az(pra, pdec, lat, lst)
+        if palt >= 0.0:
+            px, py = project(palt, paz, cx, cy, R)
+            planet_objs.append((pkey, pcn, pen, palt, paz, px, py))
 
     def alt_az_star(star):
         return alt_az(star[3], star[4], lat, lst)
@@ -963,6 +1090,22 @@ def make_svg(args):
             add(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="1.4" fill="{dcol}"/>')
         add('</g>')
 
+    # Naked-eye planets: teal ring-and-dot markers, distinct from stars, deep sky, and Moon.
+    for pkey, pcn, pen, palt, paz, px, py in planet_objs:
+        pcol = theme["planet"]
+        add(f'<g class="planet" data-planet="{pkey}" data-alt="{int(round(palt))}">')
+        if theme["glow"]:
+            add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="10.0" fill="{pcol}" opacity="0.10"/>')
+        if pkey == "saturn":
+            add(f'<ellipse cx="{px:.1f}" cy="{py:.1f}" rx="8.4" ry="3.1" '
+                f'transform="rotate(-22 {px:.1f} {py:.1f})" fill="none" '
+                f'stroke="{pcol}" stroke-width="1.5"/>')
+        add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.8" '
+            f'fill="{theme["sky_center"] if args.theme == "dark" else "#ffffff"}" '
+            f'fill-opacity="0.76" stroke="{pcol}" stroke-width="1.6"/>')
+        add(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="1.8" fill="{pcol}"/>')
+        add('</g>')
+
     # The Moon: phase-shaped glyph drawn at its computed place in the sky.
     moon_info = None
     if moon_alt > 0:
@@ -1000,8 +1143,11 @@ def make_svg(args):
                           moon_info["y"] - moon_info["r"] - 3,
                           moon_info["x"] + moon_info["r"] + 3,
                           moon_info["y"] + moon_info["r"] + 3))
+    planet_icon_boxes = [(px - 10, py - 10, px + 10, py + 10)
+                         for _, _, _, _, _, px, py in planet_objs]
+    dot_boxes.extend(planet_icon_boxes)
     dso_icon_boxes = [(dx - 7, dy - 7, dx + 7, dy + 7)
-                      for _, _, _, dx, dy in visible_dso]
+                      for _, _, _, dx, dy in visible_dso] + planet_icon_boxes
 
     def hits_dot(box, pad=1.0):
         return any(LabelPlacer._overlap(box, d, pad) for d in dot_boxes)
@@ -1087,6 +1233,51 @@ def make_svg(args):
                 if placed_moon:
                     break
             if placed_moon:
+                break
+
+    # Planet labels get priority right after the Moon, before star labels.
+    planet_dirs = [(1, 0), (-1, 0), (0, -1), (0, 1),
+                   (0.7, -0.7), (-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7)]
+    for pkey, pcn, pen, palt, paz, px, py in planet_objs:
+        label = f"{pcn} {pen}"
+        placed_planet = False
+        for fs, scales in ((14.0, (1.0, 1.45, 2.0, 2.7, 3.5)),
+                           (12.0, (1.0, 1.45, 2.0, 2.8, 3.8))):
+            w = 2 * fs + 4 + len(pen) * fs * 0.62 + 8
+            h = fs + 5
+            for avoid_dots in (True, False):
+                options = []
+                for scale in scales:
+                    for ux, uy in planet_dirs:
+                        tx = px + ux * (10 + w / 2) * scale
+                        ty = py + uy * (10 + h / 2) * scale
+                        box = (tx - w / 2, ty - h / 2, tx + w / 2, ty + h / 2)
+                        if any(math.hypot(bx - cx, by - cy) > R - 4
+                               for bx in (box[0], box[2])
+                               for by in (box[1], box[3])):
+                            continue
+                        if any(LabelPlacer._overlap(box, other) for other in placer.boxes):
+                            continue
+                        if avoid_dots and any(LabelPlacer._overlap(box, d, 1.0)
+                                              for d in dot_boxes):
+                            continue
+                        if any(LabelPlacer._overlap(box, d, 0.0) for d in dso_icon_boxes):
+                            continue
+                        cost = math.hypot(tx - px, ty - py)
+                        options.append((cost, box, tx, ty, scale))
+                if options:
+                    _, box, tx, ty, scale = min(options, key=lambda o: o[0])
+                    placer.boxes.append(box)
+                    if scale > 1.3:
+                        nx = min(max(px, box[0]), box[2])
+                        ny = min(max(py, box[1]), box[3])
+                        add(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{nx:.1f}" y2="{ny:.1f}" '
+                            f'stroke="{theme["planet"]}" stroke-opacity="0.40" stroke-width="0.9"/>')
+                    add(_text(tx, ty + fs * 0.34, label, fs, theme["planet"],
+                              anchor="middle", spacing=0.4, weight="600", opacity=0.96))
+                    placed_planet = True
+                    break
+            if placed_planet:
                 break
 
     def draw_star_label(item):
@@ -1343,6 +1534,15 @@ def main():
         print("Dark window (Sun below -18°): none — midnight sun")
     else:
         print("Dark window (Sun below -18°): all day — polar night")
+
+    planets = visible_planets(dt, args.lat, args.lon, args.tz, 0.0)
+    if planets:
+        print("Planets above horizon:")
+        for pkey, pcn, pen, pra, pdec, palt, paz in planets:
+            dc, de = direction_name(paz)
+            print(f"  {pcn} {pen}: {dc}/{de} ({paz:.0f}°), alt {palt:.0f}°")
+    else:
+        print("Planets above horizon: none")
 
     if highlights:
         print("Tonight's highlights:")

@@ -209,3 +209,27 @@
 **Next sessions**
 
 - A printable A5 double-sided card, an optional legend key for deep-sky symbol kinds, or the next Trove project.
+
+## Session 10 — 2026-12-25
+
+**Goal:** answer a bigger part of “what can we see tonight?” by adding the five naked-eye planets to the chart.
+
+**Done**
+
+- Added low-precision `planet_equatorial()` for Mercury, Venus, Mars, Jupiter, and Saturn: Keplerian elements after Paul Schlyter plus the main Jupiter/Saturn mutual perturbations, with Earth’s heliocentric vector taken from the Sun’s position. Checked on 2026-12-25 against the Heavens-Above planet summary: all five within ~1° in RA/Dec.
+- Added `planet_positions()` and `visible_planets()`; `make_svg()` now plots planets above the horizon as teal ring-and-dot markers (Saturn gets a small ring), with collision-aware bilingual labels placed after the Moon and before star labels. Colors: `#8fd8c8` dark theme, `#1f6b5c` print theme.
+- CLI output now lists each visible planet with compass direction and altitude.
+- Added a Shanghai Christmas-night sample (2026-12-25 23:00, dark) with Mars, Jupiter, and Saturn above the horizon; refreshed all 8 SVG/PNG samples at 1588×2246.
+- Added 4 stdlib tests (reference planet positions, visibility on 12-19 and 12-25 nights, SVG markers/labels/print ink, below-horizon hiding) → **43 tests passing**.
+- Bumped version to `0.7.0`, updated bilingual project and root READMEs, changelog, and examples; tagged/pushed.
+
+**Known rough edges**
+
+- Planet positions are good to roughly 1° (Mercury was ~1° off the reference in RA on the checked date); fine for pointing, not for almanac work.
+- “Above the horizon” ignores twilight glare, daylight, weather, and local obstructions; Mercury and Venus near the Sun may be plotted but hard to see in practice.
+- Only the five naked-eye planets are included; Uranus, Neptune, comets, and planetary rise/set times are out of scope.
+- Planet markers are skipped when below the horizon, and a planet label may be omitted in extremely crowded star fields (the marker still appears).
+
+**Next sessions**
+
+- A printable A5 double-sided card, a small planet rise/set line, or the next Trove project.
