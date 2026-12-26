@@ -1087,16 +1087,17 @@
 <rect x="681" y="1209" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
 <text x="697.0" y="1235.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">天鹤座 Grus</text>
 <text x="697.0" y="1261.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">西南 SW · 高度 Alt 47°</text>
-<rect x="95" y="1291" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
-<text x="111.0" y="1317.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">孔雀座 Pavo</text>
-<text x="111.0" y="1343.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">西南 SW · 高度 Alt 29°</text>
-<rect x="388" y="1291" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
-<text x="404.0" y="1317.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">猎户座 Orion</text>
-<text x="404.0" y="1343.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">东 E · 高度 Alt 29°</text>
-<rect x="681" y="1291" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
-<text x="697.0" y="1317.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">大犬座 Canis Major</text>
-<text x="697.0" y="1343.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">东 E · 高度 Alt 25°</text>
-<line x1="95" y1="1372" x2="955" y2="1372" stroke="#c8a96b" stroke-opacity="0.28" stroke-width="1"/>
-<text x="525.0" y="1407.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="15" fill="#aebbe6" font-weight="400" letter-spacing="1" fill-opacity="0.9">南纬 33.87°  ·  东经 151.21°  ·  本地恒星时 LST 01h 56m  ·  星位为近似值</text>
-<text x="525.0" y="1438.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="12" fill="#aebbe6" font-weight="400" letter-spacing="0.5" fill-opacity="0.7">Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing &amp; teaching — not for navigation</text>
+<rect x="95" y="1287" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
+<text x="111.0" y="1313.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">孔雀座 Pavo</text>
+<text x="111.0" y="1339.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">西南 SW · 高度 Alt 29°</text>
+<rect x="388" y="1287" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
+<text x="404.0" y="1313.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">猎户座 Orion</text>
+<text x="404.0" y="1339.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">东 E · 高度 Alt 29°</text>
+<rect x="681" y="1287" width="274" height="62" rx="7" fill="#101a3e" fill-opacity="0.62" stroke="#c8a96b" stroke-opacity="0.4" stroke-width="1"/>
+<text x="697.0" y="1313.0" text-anchor="start" font-family="'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif" font-size="21" fill="#f7ecd2" font-weight="600">大犬座 Canis Major</text>
+<text x="697.0" y="1339.0" text-anchor="start" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="14" fill="#aebbe6" font-weight="400">东 E · 高度 Alt 25°</text>
+<text x="525.0" y="1368.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="12.5" fill="#8fd8c8" font-weight="400" letter-spacing="0.4" fill-opacity="0.92">行星时段 Planets · 土星 21:48–01:33 · 木星 23:37–03:55 · 火星 00:15–03:55 · 金星 03:09–03:55</text>
+<line x1="95" y1="1384" x2="955" y2="1384" stroke="#c8a96b" stroke-opacity="0.28" stroke-width="1"/>
+<text x="525.0" y="1416.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="15" fill="#aebbe6" font-weight="400" letter-spacing="1" fill-opacity="0.9">南纬 33.87°  ·  东经 151.21°  ·  本地恒星时 LST 01h 56m  ·  星位为近似值</text>
+<text x="525.0" y="1444.0" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans', sans-serif" font-size="12" fill="#aebbe6" font-weight="400" letter-spacing="0.5" fill-opacity="0.7">Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing &amp; teaching — not for navigation</text>
 </svg>

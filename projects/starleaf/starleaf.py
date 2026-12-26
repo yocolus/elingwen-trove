@@ -23,7 +23,7 @@ import random
 from datetime import date, datetime, time, timedelta, timezone
 from xml.sax.saxutils import escape
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 # ---------------------------------------------------------------------------
 # Star catalog
@@ -555,6 +555,92 @@ def visible_planets(dt_local: datetime, lat_deg: float, lon_deg: float,
         if alt >= min_alt:
             out.append((key, cn, en, ra, dec, alt, az))
     return out
+
+
+def _planet_altitude(key: str, dt_local: datetime, lat_deg: float,
+                     lon_deg: float, tz_hours: float):
+    ra, dec = planet_equatorial(key, dt_local - timedelta(hours=tz_hours))
+    lst, _ = lst_hours(dt_local, lon_deg, tz_hours)
+    return alt_az(ra, dec, lat_deg, lst)[0]
+
+
+def _bisect_planet_crossing(key, t_a, t_b, threshold, lat_deg, lon_deg, tz_hours):
+    f_a = _planet_altitude(key, t_a, lat_deg, lon_deg, tz_hours) - threshold
+    for _ in range(20):
+        mid = t_a + (t_b - t_a) / 2
+        f_mid = _planet_altitude(key, mid, lat_deg, lon_deg, tz_hours) - threshold
+        if (f_a > 0) == (f_mid > 0):
+            t_a, f_a = mid, f_mid
+        else:
+            t_b = mid
+    return t_a + (t_b - t_a) / 2
+
+
+def planet_dark_windows(dt_local: datetime, lat_deg: float, lon_deg: float,
+                        tz_hours: float, win=None, threshold: float = 0.0):
+    """When each naked-eye planet is above the horizon inside tonight's dark window.
+
+    Requires an ordinary astronomical dark window (dark_window()["status"] == "dark").
+    Each entry is a dict with key, cn, en, start, end, minutes, whole_night.
+    The longest above-horizon run is kept; entries are ordered by start time.
+    """
+    if win is None:
+        win = dark_window(dt_local, lat_deg, lon_deg, tz_hours)
+    if win.get("status") != "dark" or not win.get("dusk") or not win.get("dawn"):
+        return []
+    dark_start, dark_end = win["dusk"], win["dawn"]
+    step = timedelta(minutes=10)
+    out = []
+    for key, cn, en in PLANETS:
+        samples = []
+        t = dark_start
+        while t <= dark_end:
+            samples.append((t, _planet_altitude(key, t, lat_deg, lon_deg, tz_hours)))
+            t += step
+        runs = []
+        i = 0
+        while i < len(samples):
+            if samples[i][1] <= threshold:
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(samples) and samples[j + 1][1] > threshold:
+                j += 1
+            rise = (dark_start if i == 0 else
+                    _bisect_planet_crossing(key, samples[i - 1][0], samples[i][0],
+                                            threshold, lat_deg, lon_deg, tz_hours))
+            set_ = (dark_end if j >= len(samples) - 1 else
+                    _bisect_planet_crossing(key, samples[j][0], samples[j + 1][0],
+                                            threshold, lat_deg, lon_deg, tz_hours))
+            runs.append((rise, set_))
+            i = j + 1
+        if not runs:
+            continue
+        rise, set_ = max(runs, key=lambda r: r[1] - r[0])
+        out.append({
+            "key": key, "cn": cn, "en": en,
+            "start": rise, "end": set_,
+            "minutes": (set_ - rise).total_seconds() / 60.0,
+            "whole_night": rise == dark_start and set_ == dark_end,
+        })
+    out.sort(key=lambda e: (e["start"], e["end"]))
+    return out
+
+
+def planet_dark_summary(windows, win) -> str:
+    """One compact line of planet hours inside the dark window, or '' if no dark."""
+    if not win or win.get("status") != "dark":
+        return ""
+    prefix = "行星时段 Planets · "
+    if not windows:
+        return prefix + "暗夜中无可见行星"
+    parts = []
+    for e in windows:
+        if e["whole_night"]:
+            parts.append(f"{e['cn']} 整夜")
+        else:
+            parts.append(f"{e['cn']} {e['start']:%H:%M}–{e['end']:%H:%M}")
+    return prefix + " · ".join(parts)
 
 
 def moon_equatorial(dt_utc: datetime):
@@ -1455,7 +1541,7 @@ def make_svg(args):
 
     if highlights:
         col_x = [95, 388, 681]
-        row_step = 78 if len(legend_lines) > 1 else 82
+        row_step = 70 if len(legend_lines) > 1 else 78
         row_y = [title_y + 72, title_y + 72 + row_step]
         for i, (mean_alt, cn, en, mean_az) in enumerate(highlights):
             col = i % 3
@@ -1469,12 +1555,18 @@ def make_svg(args):
     else:
         add(_text(cx, 1250, "今晚地平线上没有足够的亮星座——换个时间或地点看看吧。", 18, theme["muted"], anchor="middle"))
 
+    planet_windows = planet_dark_windows(dt, lat, args.lon, args.tz, dark)
+    planet_line = planet_dark_summary(planet_windows, dark)
+    if planet_line:
+        add(_text(cx, 1368, planet_line, 12.5, theme["planet"], anchor="middle",
+                  spacing=0.4, opacity=0.92))
+
     # Footer
-    add(f'<line x1="95" y1="1372" x2="{W-95}" y2="1372" stroke="{theme["accent"]}" stroke-opacity="0.28" stroke-width="1"/>')
+    add(f'<line x1="95" y1="1384" x2="{W-95}" y2="1384" stroke="{theme["accent"]}" stroke-opacity="0.28" stroke-width="1"/>')
     lst_text = f"{int(lst):02d}h {int((lst % 1) * 60):02d}m"
     foot1 = f"{format_latitude(lat)}  ·  {format_longitude(args.lon)}  ·  本地恒星时 LST {lst_text}  ·  星位为近似值"
-    add(_text(cx, 1407, foot1, 15, theme["muted"], anchor="middle", spacing=1, opacity=0.9))
-    add(_text(cx, 1438, "Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing & teaching — not for navigation",
+    add(_text(cx, 1416, foot1, 15, theme["muted"], anchor="middle", spacing=1, opacity=0.9))
+    add(_text(cx, 1444, "Starleaf · Elingwen's Trove  ·  Approximate positions (≈1°), for beginner stargazing & teaching — not for navigation",
               12, theme["muted"], anchor="middle", spacing=0.5, opacity=0.7))
 
     add('</svg>')
@@ -1543,6 +1635,19 @@ def main():
             print(f"  {pcn} {pen}: {dc}/{de} ({paz:.0f}°), alt {palt:.0f}°")
     else:
         print("Planets above horizon: none")
+
+    planet_windows = planet_dark_windows(dt, args.lat, args.lon, args.tz, win)
+    if win["status"] == "dark":
+        if planet_windows:
+            print(f"Planets during the dark window ({win['dusk']:%H:%M} -> {win['dawn']:%H:%M}):")
+            for e in planet_windows:
+                if e["whole_night"]:
+                    when = f"all night ({e['start']:%H:%M} -> {e['end']:%H:%M})"
+                else:
+                    when = f"{e['start']:%H:%M} -> {e['end']:%H:%M}"
+                print(f"  {e['cn']} {e['en']}: {when}")
+        else:
+            print("Planets during the dark window: none above the horizon")
 
     if highlights:
         print("Tonight's highlights:")

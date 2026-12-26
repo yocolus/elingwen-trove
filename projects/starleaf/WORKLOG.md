@@ -233,3 +233,28 @@
 **Next sessions**
 
 - A printable A5 double-sided card, a small planet rise/set line, or the next Trove project.
+
+## Session 11 — 2026-12-26
+
+**Goal:** answer “when should we look?” by adding each planet’s hours inside tonight’s astronomical dark window.
+
+**Done**
+
+- Added `_planet_altitude()`, `_bisect_planet_crossing()`, `planet_dark_windows()`, and `planet_dark_summary()`. For each of the five naked-eye planets, sample altitude every 10 minutes from dusk to dawn (the existing `dark_window()`), bisect horizon crossings, keep the longest above-horizon run, and order entries by start time.
+- The sheet now prints a slim teal `行星时段 Planets · 土星 18:24–00:13 · 木星 21:01–05:24 · 火星 21:57–05:24 · 金星 03:15–05:24` line under the highlight cards for Shanghai 2026-12-25. A planet up for the whole dark window reads `整夜`; a dark night with none visible says `暗夜中无可见行星`; white-night, midnight-sun, and polar-night sheets omit the line.
+- CLI output now lists the same timetable (`all night`, `rise -> dawn`, or `dusk -> set`).
+- Tightened highlight-card row spacing (`78 px` one-line legend / `70 px` two-line legend) and moved the footer separator to `y=1384` (text `1416` / `1444`) so the planet line fits cleanly in both legend layouts. Visually checked Shanghai Christmas night (dark), Shanghai 2026-12-19 (print), and Reykjavík 2026-01-01 (two-line legend; Jupiter `整夜`).
+- Refreshed all 8 SVG/PNG sample sheets (1588×2246 PNG; every SVG parses as XML).
+- Added 3 stdlib tests (Christmas-night planet hours and ordering; whole-night and no-dark/empty cases; SVG planet-hours line and white-night omission) → **46 tests passing**.
+- Bumped version to `0.8.0`, updated bilingual project and root READMEs, changelog, and examples; tagged/pushed.
+
+**Known rough edges**
+
+- Planet hours use a 10-minute scan, so a very brief grazing appearance between samples could be missed; the line also requires `dark_window()` status `dark` and is omitted for polar night (when the whole day is dark).
+- The 0° geometric horizon ignores atmospheric refraction, twilight glare, daylight, weather, and local obstructions, just like the chart markers.
+- Only hours inside the dark window are given; full-day rise/set/transit times and the Moon’s rise/set remain out of scope.
+- Time labels truncate seconds (e.g. a 18:57:55 crossing prints as 18:57), matching the existing dark-window line and keeping the chart and terminal consistent.
+
+**Next sessions**
+
+- A printable A5 double-sided card, a Moon rise/set line, or the next Trove project.

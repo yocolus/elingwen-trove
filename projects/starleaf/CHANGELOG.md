@@ -1,5 +1,13 @@
 # Starleaf changelog
 
+## v0.8.0 — 2026-12-26
+
+- Add a slim `行星时段 Planets` line under the highlights showing each planet’s above-horizon hours inside tonight’s astronomical dark window (10-minute altitude scan plus bisection), with `整夜` for planets up all dark window and explicit empty wording when none is up; nights without a dark window omit the line.
+- Print the same planet timetable in CLI output (all night, rise → dawn, or dusk → set).
+- Tighten highlight-card row spacing and shift the footer slightly down to make room without colliding with two-line deep-sky legends.
+- Refresh all 8 SVG/PNG sample sheets (1588×2246 PNG).
+- Expand the stdlib test suite to 46 tests (Christmas-night planet hours and ordering, whole-night/no-dark cases, SVG planet-hours line and white-night omission).
+
 ## v0.7.0 — 2026-12-25
 
 - Plot the five naked-eye planets (Mercury, Venus, Mars, Jupiter, Saturn) on the chart when above the horizon, with teal ring-and-dot markers (Saturn gets a small ring) and collision-aware bilingual labels.

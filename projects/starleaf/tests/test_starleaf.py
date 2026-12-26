@@ -54,7 +54,7 @@ class AstronomyTests(unittest.TestCase):
         self.assertEqual(starleaf.format_utc_offset(0), "UTC+0")
 
     def test_version(self):
-        self.assertEqual(starleaf.__version__, "0.7.0")
+        self.assertEqual(starleaf.__version__, "0.8.0")
 
     def test_pyproject_entry_point(self):
         try:
@@ -501,6 +501,69 @@ class PlanetTests(unittest.TestCase):
         self.assertIn("土星 Saturn", svg)
         self.assertNotIn('data-planet="jupiter"', svg)
         self.assertNotIn("木星 Jupiter", svg)
+
+    def test_planet_dark_windows_christmas_night(self):
+        dt = datetime(2026, 12, 25, 23, 0)
+        win = starleaf.dark_window(dt, 31.23, 121.47, 8.0)
+        windows = starleaf.planet_dark_windows(dt, 31.23, 121.47, 8.0, win)
+        self.assertEqual([e["key"] for e in windows],
+                         ["saturn", "jupiter", "mars", "venus"])
+        by_key = {e["key"]: e for e in windows}
+        # Saturn is already up at dusk and sets after midnight.
+        self.assertEqual(by_key["saturn"]["start"].strftime("%H:%M"), "18:24")
+        self.assertEqual(by_key["saturn"]["end"].strftime("%H:%M"), "00:13")
+        self.assertFalse(by_key["saturn"]["whole_night"])
+        # Jupiter and Mars rise before midnight and stay up until dawn.
+        self.assertEqual(by_key["jupiter"]["start"].strftime("%H:%M"), "21:01")
+        self.assertEqual(by_key["jupiter"]["end"].strftime("%H:%M"), "05:24")
+        self.assertEqual(by_key["mars"]["start"].strftime("%H:%M"), "21:57")
+        self.assertEqual(by_key["mars"]["end"].strftime("%H:%M"), "05:24")
+        # Venus rises in the pre-dawn hours and is still up at dawn.
+        self.assertEqual(by_key["venus"]["start"].strftime("%H:%M"), "03:15")
+        self.assertEqual(by_key["venus"]["end"].strftime("%H:%M"), "05:24")
+        summary = starleaf.planet_dark_summary(windows, win)
+        self.assertTrue(summary.startswith("行星时段 Planets · "))
+        self.assertIn("土星 18:24–00:13", summary)
+        self.assertIn("木星 21:01–05:24", summary)
+        self.assertIn("金星 03:15–05:24", summary)
+
+    def test_planet_dark_windows_whole_night_and_no_dark(self):
+        dt = datetime(2026, 1, 1, 22, 0)
+        win = starleaf.dark_window(dt, 64.15, -21.94, 0.0)
+        windows = starleaf.planet_dark_windows(dt, 64.15, -21.94, 0.0, win)
+        jupiter = next(e for e in windows if e["key"] == "jupiter")
+        self.assertTrue(jupiter["whole_night"])
+        self.assertIn("木星 整夜", starleaf.planet_dark_summary(windows, win))
+        # White night in Reykjavik summer: no astronomical dark window, no planet hours.
+        summer = datetime(2026, 6, 21, 21, 0)
+        win_summer = starleaf.dark_window(summer, 64.15, -21.94, 0.0)
+        self.assertEqual(win_summer["status"], "twilight")
+        self.assertEqual(starleaf.planet_dark_windows(summer, 64.15, -21.94, 0.0, win_summer), [])
+        self.assertEqual(starleaf.planet_dark_summary([], win_summer), "")
+        # A dark night with no planets up gives an explicit empty line, not ''.
+        fake_win = {"status": "dark", "dusk": datetime(2026, 1, 1, 18, 0),
+                    "dawn": datetime(2026, 1, 2, 6, 0)}
+        self.assertEqual(starleaf.planet_dark_summary([], fake_win),
+                         "行星时段 Planets · 暗夜中无可见行星")
+
+    def test_svg_planet_hours_line(self):
+        args = Namespace(
+            date="2026-12-25", time="23:00", lat=31.23, lon=121.47, tz=8.0,
+            place="上海 Shanghai", title="今晚的星空", theme="dark", out="unused.svg",
+        )
+        svg, _, _ = starleaf.make_svg(args)
+        self.assertIn("行星时段 Planets · 土星 18:24–00:13", svg)
+        self.assertIn("火星 21:57–05:24", svg)
+        self.assertIn("金星 03:15–05:24", svg)
+        import xml.etree.ElementTree as ET
+        ET.fromstring(svg)
+        # White-night sheets have no dark window and therefore no planet-hours line.
+        summer = Namespace(
+            date="2026-06-21", time="21:00", lat=64.15, lon=-21.94, tz=0.0,
+            place="雷克雅未克 Reykjavík", title="今晚的星空", theme="print", out="unused.svg",
+        )
+        svg_summer, _, _ = starleaf.make_svg(summer)
+        self.assertNotIn("行星时段 Planets", svg_summer)
 
 
 if __name__ == "__main__":

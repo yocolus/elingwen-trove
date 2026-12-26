@@ -1,6 +1,6 @@
 # Starleaf · 星笺
 
-**Status:** v0.7.0 — naked-eye planets on the chart (2026-12-25)
+**Status:** v0.8.0 — planet hours inside the dark window (2026-12-26)
 
 Starleaf is a **zero-dependency, offline Python tool** that turns any date, time, and place into a **printable one-page night-sky leaflet**: a circular all-sky chart plus a short "what to look for tonight" guide, with Chinese and English labels.
 
@@ -53,6 +53,8 @@ A v0.5 layer puts the **Moon** on the chart at its computed sky position (only w
 
 Since v0.7, the five **naked-eye planets** — Mercury, Venus, Mars, Jupiter, and Saturn — are plotted on the chart whenever they are above the horizon at the chosen moment, with teal ring-and-dot markers (Saturn gets a little ring) and collision-aware bilingual labels such as “土星 Saturn”. The CLI prints each visible planet’s compass direction and altitude. Positions come from Keplerian elements plus the main Jupiter/Saturn perturbations, good to roughly 1° — a friendly pointer, not an almanac. “Above the horizon” does not account for twilight glare, daylight, weather, or local obstructions; Uranus and Neptune are not included. On the Christmas-night Shanghai sample above, Mars, Jupiter, and Saturn are all up at 23:00.
 
+Since v0.8, the sheet also answers **when** to look: a slim teal line under the highlights lists each planet’s hours above the horizon *inside tonight’s astronomical dark window*, e.g. for Shanghai on 2026-12-25 (dark from 18:24 to 05:24): `行星时段 Planets · 土星 18:24–00:13 · 木星 21:01–05:24 · 火星 21:57–05:24 · 金星 03:15–05:24`. A planet above the horizon for the whole dark window is shown as `整夜`; if none is up, the line says so, and nights without an astronomical dark window (white night, polar day, polar night) omit it. The CLI prints the same timetable. Hours come from a 10-minute altitude scan with bisection for horizon crossings, using a geometric 0° horizon — so twilight glare, weather, and local obstructions are still not considered.
+
 ## The problem
 
 If you are taking a family, a class, or a small group outside to look at the stars, the hardest question is rarely "what is a nebula?" — it is **"what can we actually see tonight, from here, and where do we look?"**
@@ -79,12 +81,12 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - Output: A4 portrait SVG (210 × 297 mm ratio), two themes: `dark` (screen / night) and `print` (ink-friendly light paper).
 - A circular zenith chart with bright stars, major constellation lines, Chinese and English star/constellation names, deep-sky landmark symbols, horizon directions, and altitude rings.
 - A short "Tonight" panel generated from the chart: a few constellations above the horizon, grouped by compass direction.
-- Approximate Moon phase and position, the five naked-eye planets when above the horizon (added in v0.7.0), an astronomical dark-window estimate for the night (white night / polar day / polar night are labelled), and the local date/time/location footer.
+- Approximate Moon phase and position, the five naked-eye planets when above the horizon (added in v0.7.0), their hours inside the astronomical dark window (added in v0.8.0), an astronomical dark-window estimate for the night (white night / polar day / polar night are labelled), and the local date/time/location footer.
 - Honest disclaimer: bright-star positions are approximate (about 1° or better), intended for casual stargazing and teaching — not for navigation or precise ephemerides.
 
 **Out of scope for V1**
 
-- Uranus, Neptune, comets, satellites, eclipses, meteor-shower forecasting, moonrise/moonset timetables, and rise/set times for planets; a full deep-sky catalog (v0.4 adds 14 curated landmarks only).
+- Uranus, Neptune, comets, satellites, eclipses, meteor-shower forecasting, moonrise/moonset timetables, and full-day planet rise/set/transit tables (v0.8 adds only the hours above the horizon inside the dark window); a full deep-sky catalog (v0.4 adds 14 curated landmarks only).
 - All 88 constellations or a full star catalog; the curated set covers 31 constellations and 148 bright stars, now spanning both hemispheres (it was northern-biased in v0.1).
 - Interactive GUI, website, mobile app, server, or installation wizard.
 - High-precision ephemerides or third-party astronomy dependencies.
@@ -124,6 +126,7 @@ Starleaf aims to fill that small gap: **one command, one sheet, ready to print o
 - **M9 — v0.5.0 Moon on the chart & dark hours (2026-12-22, done):** the Moon is plotted at its computed sky position with a phase-shaped glyph and label when above the horizon; a dark-window line shows astronomical twilight limits (or white night / midnight sun / polar night) plus Moon above/below horizon, and CLI output; refreshed all 7 SVG/PNG samples; 37 stdlib tests, GitHub tag.
 - **M10 — v0.6.0 full deep-sky legend (2026-12-23, done):** every visible deep-sky landmark is named under the horizon (wrapped onto up to two compact lines), the CLI prints all visible objects, all 7 SVG/PNG samples refreshed, 39 stdlib tests, GitHub tag.
 - **M11 — v0.7.0 naked-eye planets (2026-12-25, done):** Mercury, Venus, Mars, Jupiter, and Saturn plotted above the horizon with teal ring-and-dot markers, Saturn’s ring, collision-aware bilingual labels, and CLI direction/altitude output; added a Shanghai Christmas-night sample with three planets; refreshed all 8 SVG/PNG samples; 43 stdlib tests, GitHub tag.
+- **M12 — v0.8.0 planet hours in the dark window (2026-12-26, done):** a compact `行星时段 Planets` line under the highlights lists each planet’s above-horizon hours inside the astronomical dark window (or `整夜` / none), matching new CLI output; footer shifted slightly to make room and highlight cards tightened for two-line deep-sky legends; refreshed all 8 SVG/PNG samples; 46 stdlib tests, GitHub tag.
 - **Later (not promised):** more constellations, optional PNG export via system tools, printable double-sided A5 card, the next Trove project.
 
 ## Research sources
